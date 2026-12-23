@@ -1,0 +1,42 @@
+{
+  "from": "journal",
+  "id": "dusk",
+  "base": 0,
+  "settings": {
+    "brand": {
+      "en": "Dusk"
+    },
+    "header": "centered",
+    "archive": {
+      "title": {
+        "en": "Field journal"
+      },
+      "layout": "list",
+      "featured": true
+    },
+    "design": {
+      "headingFont": "sans",
+      "bodyFont": "serif",
+      "imageRadius": 22,
+      "contentWidth": 1160,
+      "lineHeight": 1.85,
+      "dark": {
+        "paper": "#11151d",
+        "ink": "#faf6ed",
+        "accent": "#ffad86"
+      }
+    },
+    "footer": {
+      "style": "simple",
+      "line": {
+        "en": "Letters after dark."
+      }
+    },
+    "accent": "#ff9063",
+    "paper": "#0f2237",
+    "ink": "#fff1d7",
+    "baseSize": 19,
+    "column": 610,
+    "hero": "stacked"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "stream": "night-watch",
+  "base": 0,
+  "header": {
+    "title": {
+      "en": "Night watch on Cedar Ridge"
+    },
+    "description": {
+      "en": "The last ferry has gone and the lights are coming on along the harbour. Up at the observatory, we’re settling in to count meteors until dawn."
+    },
+    "topic": {
+      "en": "From the observatory"
+    },
+    "illustration": "observatory",
+    "template": "journal"
+  }
+}

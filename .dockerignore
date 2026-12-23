@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!cloudflare.config.ts
+!vite.config.ts
+!contracts/
+!contracts/*.ts
+!src/
+!src/*.ts
+!migrations/
+!migrations/*.sql
+!tools/
+!tools/start.mjs
+!tools/credentials.mjs

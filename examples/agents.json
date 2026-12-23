@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "inkd-writer": {
+      "command": "node",
+      "args": [
+        "/absolute/path/inkd/tools/stdio.mjs"
+      ],
+      "env": {
+        "INKD_TOKEN_FILE": "/private/path/writer.token",
+        "INKD_ENDPOINT": "https://inkd-engine.YOUR-SUBDOMAIN.workers.dev/mcp"
+      }
+    },
+    "inkd-translator": {
+      "command": "node",
+      "args": [
+        "/absolute/path/inkd/tools/stdio.mjs"
+      ],
+      "env": {
+        "INKD_TOKEN_FILE": "/private/path/translator.token",
+        "INKD_ENDPOINT": "https://inkd-engine.YOUR-SUBDOMAIN.workers.dev/mcp"
+      }
+    }
+  }
+}

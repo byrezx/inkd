@@ -1,0 +1,36 @@
+{
+  "id": "the-second-letter",
+  "template": "journal",
+  "title": {
+    "en": "Breakfast with a stranger"
+  },
+  "category": {
+    "en": "Letters"
+  },
+  "deck": {
+    "en": "We’d had breakfast together for two winters before I learnt her name."
+  },
+  "paragraphs": [
+    {
+      "en": "I used to leave for the bakery at a quarter to six. In winter, the only other light on our street was in the kitchen opposite mine."
+    },
+    {
+      "en": "The woman who lived there took her tea in a red mug the size of a flowerpot. She did the crossword in pen. Some mornings she’d sit for so long with the pen against her lip that I’d find myself leaning forward, willing her to get the answer."
+    },
+    {
+      "en": "One morning she waved. I waved back with a piece of toast."
+    },
+    {
+      "en": "After that, whoever got to the window first would wait for the other. Once, running late, I went all the way back up three flights of stairs in my coat and scarf. She was still there."
+    },
+    {
+      "en": "We finally met in the queue at the greengrocer’s. I knew her by the way she was holding a pencil to her lip, studying her shopping list."
+    },
+    {
+      "en": "“I’m Kit,” I said. “From the window.”"
+    },
+    {
+      "en": "“Oh, I know,” she said. “I’m Ruth. Did you ever get that cupboard door to stay shut?”"
+    }
+  ]
+}

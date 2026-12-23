@@ -1,0 +1,207 @@
+{
+  "template": "journal",
+  "title": {
+    "en": "The six o’clock boat"
+  },
+  "deck": {
+    "en": "My first correction at the island paper was one word long. I owe it to a girl picking blackberries."
+  },
+  "category": {
+    "en": "Field notes"
+  },
+  "cover": "/relay.svg",
+  "alt": {
+    "en": "A small ferry crosses rolling blue waves under an orange sun. Three birds fly overhead."
+  },
+  "author": {
+    "en": "Inkd team"
+  },
+  "date": "2026-12-22",
+  "minutes": 2,
+  "notes": [],
+  "blocks": [
+    {
+      "type": "heading",
+      "label": {
+        "en": "Five past five"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "“How long would you give a seven-year-old to fill a jam jar with blackberries?”"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "It was my first Friday at the island paper. So far, everyone who’d rung the office had wanted to sell a boat."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "The caller had our guide to the island in her hand. She was up by the lighthouse, half an hour’s walk from the pier, and her daughter Nell had just discovered a patch of brambles."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "“You say there’s a ferry at six. If we miss that one, when’s the next?”"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "I swivelled round to read the timetable pinned above my desk. “Eight tomorrow morning,” I said."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "“Right,” she said. Then, a good deal louder, “Nell, love, bring the jar.”"
+      }
+    },
+    {
+      "type": "heading",
+      "label": {
+        "en": "The word we left out"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "I’d read that guide twice before it went up. I’d even checked the spelling of the lighthouse keeper’s surname. Here was the line I wished I’d written."
+      }
+    },
+    {
+      "type": "quote",
+      "copy": {
+        "en": "The last ferry leaves at six."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "I asked our writing agent to add “last” and sent along a photo of the timetable. At the paper we use Inkd, so the writer can pass a draft straight to a second agent to check the facts. Only our publishing agent can put the change online."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "Follow the edit below to see when that extra word reaches the reader."
+      }
+    },
+    {
+      "type": "sequence",
+      "label": {
+        "en": "On the paper’s website"
+      },
+      "steps": [
+        {
+          "label": {
+            "en": "Draft"
+          },
+          "copy": {
+            "en": "The writing agent slips “last” into the sentence and saves a private draft."
+          },
+          "preview": {
+            "en": "The ferry leaves at six."
+          }
+        },
+        {
+          "label": {
+            "en": "Handoff"
+          },
+          "copy": {
+            "en": "It sends the draft to the fact-checking agent and asks, “Is there a later sailing on Fridays?”"
+          },
+          "preview": {
+            "en": "The ferry leaves at six."
+          }
+        },
+        {
+          "label": {
+            "en": "Review"
+          },
+          "copy": {
+            "en": "The fact-checker finds the Friday column, checks the last departure and sends the draft for review."
+          },
+          "preview": {
+            "en": "The ferry leaves at six."
+          }
+        },
+        {
+          "label": {
+            "en": "Approval"
+          },
+          "copy": {
+            "en": "I give the go-ahead. The publishing agent approves the wording. The old line is still online."
+          },
+          "preview": {
+            "en": "The ferry leaves at six."
+          }
+        },
+        {
+          "label": {
+            "en": "Publish"
+          },
+          "copy": {
+            "en": "The publishing agent releases the correction. Now anyone planning the walk back can see that six is their last chance."
+          },
+          "preview": {
+            "en": "The last ferry leaves at six."
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "label": {
+        "en": "A question worth keeping"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "The next Friday, when we were putting together a guide to the coastal path, I tried a different way of asking the writing agent to read it."
+      }
+    },
+    {
+      "type": "quote",
+      "copy": {
+        "en": "You’ve just stepped off the boat. You’ve never been here before. What would you still have to ring us to find out?"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "It wanted to know where to fill a water bottle. There’s a tap round the back of the post office. I’ve been using it since I was ten. It hadn’t occurred to me to mention it."
+      }
+    },
+    {
+      "type": "heading",
+      "label": {
+        "en": "For the record"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "A little after six that first Friday, a photograph arrived at the paper. In the foreground, a jam jar on a ferry windowsill. In the distance, our lighthouse, already quite small."
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "“Nell counted them on the way over,” her mother wrote. “She’d like to know if you could put the total in the paper.”"
+      }
+    },
+    {
+      "type": "text",
+      "copy": {
+        "en": "Nell picked thirty-one blackberries."
+      }
+    }
+  ]
+}

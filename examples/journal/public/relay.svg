@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 524" fill="none">
+  <title>Crossing at six</title>
+  <style>
+    #play:target ~ .boat {animation:sail 12s ease-in-out infinite alternate}
+    #play:target ~ .swell {animation:rise 8s ease-in-out infinite alternate}
+    #play:target ~ .light {animation:shine 10s ease-in-out infinite alternate}
+    #play:target ~ .birds {animation:glide 16s ease-in-out infinite alternate}
+    @keyframes sail {from{transform:translate(0,-8px)}to{transform:translate(31px,-12px)}}
+    @keyframes rise {to{transform:translate(-28px,8px)}}
+    @keyframes shine {to{transform:translateY(12px)}}
+    @keyframes glide {to{transform:translate(52px,-18px)}}
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#c3d5ff"/><stop offset=".45" stop-color="#f4f0df"/><stop offset="1" stop-color="#ffe6bb"/>
+    </linearGradient>
+    <radialGradient id="mist"><stop stop-color="#fff0c8"/><stop offset="1" stop-color="#ffedc3" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fc5424"/><stop offset="1" stop-color="#ff9b49"/>
+    </linearGradient>
+    <pattern id="lines" width="4" height="5" patternUnits="userSpaceOnUse">
+      <path stroke="#ffe4ad" stroke-width="1.3" d="M0 1H4"/>
+    </pattern>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".55" fill="#14256e" opacity=".28"/>
+    </pattern>
+    <filter id="grain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="crest" d="M-70 112C203 18 253 344 513 324S836 190 1060 278S1340 456 1560 244"/>
+    <g id="four"><use xlink:href="#crest"/><use xlink:href="#crest" transform="rotate(-.32 690 248) translate(0 2.65)"/><use xlink:href="#crest" transform="rotate(-.64 690 248) translate(0 5.3)"/><use xlink:href="#crest" transform="rotate(-.96 690 248) translate(0 7.95)"/></g>
+    <g id="sixteen"><use xlink:href="#four"/><use xlink:href="#four" transform="rotate(-1.28 690 248) translate(0 10.6)"/><use xlink:href="#four" transform="rotate(-2.56 690 248) translate(0 21.2)"/><use xlink:href="#four" transform="rotate(-3.84 690 248) translate(0 31.8)"/></g>
+    <g id="wave">
+      <use xlink:href="#sixteen"/><use xlink:href="#sixteen" transform="rotate(-5.12 690 248) translate(0 42.4)"/>
+      <use xlink:href="#sixteen" transform="rotate(-10.24 690 248) translate(0 84.8)"/>
+      <use xlink:href="#sixteen" transform="rotate(-15.36 690 248) translate(0 127.2)"/>
+    </g>
+    <path id="gull" fill="#0b1d52" d="M0 0Q12 -1 20 7Q24 -3 39 -6Q25 0 21 12Q12 3 0 0"/>
+  </defs>
+  <rect width="1440" height="524" fill="url(#sky)"/>
+  <rect width="1440" height="524" fill="url(#dots)"/>
+  <g id="play"/>
+  <g class="light">
+    <circle cx="829" cy="215" r="144" fill="url(#fire)"/>
+    <path d="M685 215a144 144 0 0 0 288 0" fill="url(#lines)"/>
+  </g>
+  <g class="birds">
+    <use xlink:href="#gull" transform="translate(502 123) rotate(-8) scale(.79)"/>
+    <use xlink:href="#gull" transform="translate(551 101) rotate(12) scale(.56)"/>
+    <use xlink:href="#gull" transform="translate(595 128) rotate(-3) scale(.4)"/>
+  </g>
+  <path d="M-10 264H1450V540H-10Z" fill="#879eea"/>
+  <path d="M0 264H1440V529H0Z" fill="url(#lines)" opacity=".9"/>
+  <use xlink:href="#wave" stroke="#3159ce" stroke-width="1.9" transform="translate(1440 32) scale(-1 .86)"/>
+  <use xlink:href="#wave" stroke="#123bd2" stroke-width="2.4"/>
+  <path d="M430 312Q650 257 821 312L665 350Z" fill="url(#mist)"/>
+  <g class="boat" transform="translate(0 -8)">
+    <path fill="#101b43" d="M586 302h107l-11 14h-84zM616 296v-23h32v23zm37 0v-16h14v16zM633 273v-14h4v14z"/>
+    <path stroke="#101b43" stroke-width="2" d="M596 302v-6h88v6m-71 0v-6m9 0v6m9 0v-6m9 0v6m9 0v-6m9 0v6m9 0v-6m9 0v6"/>
+    <path fill="#ff6025" d="M670 296v-31h9v31zM633 259l-22 4 22 2z"/>
+    <path stroke="#fff3cf" stroke-width="5" stroke-dasharray="4" d="M620 280h26m10 7h10"/>
+    <path stroke="#fbf5da" stroke-width="2" d="M564 317h133m-157 5h110m-125-9h29"/>
+  </g>
+  <g class="swell">
+    <path d="M-90 341Q107 220 385 337T922 314T1570 206V570H-90Z" fill="#2545cd"/>
+    <use xlink:href="#wave" stroke="#fcf4de" stroke-width="1.65" transform="translate(1510 152) scale(-1.08 .72)"/>
+  </g>
+  <path d="M-5 375C378 175 612 670 988 403S1347 295 1450 351V539H-5Z" fill="#081960"/>
+  <use xlink:href="#wave" stroke="#789dff" stroke-width="1.4" transform="translate(-68 281) scale(1.16 .74)"/>
+  <use xlink:href="#wave" stroke="#3459e8" stroke-width="2.2" transform="translate(1590 327) scale(-1.19 .56)"/>
+  <rect width="1440" height="524" filter="url(#grain)" opacity=".23" style="mix-blend-mode:multiply"/>
+</svg>

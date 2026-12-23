@@ -1,0 +1,17 @@
+{
+  "stream": "night-watch",
+  "item": "dome-opens",
+  "base": 0,
+  "update": {
+    "title": {
+      "en": "Our first meteor, almost missed"
+    },
+    "text": {
+      "en": "The dome was still opening when a streak of green slipped over the roof. I was looking down, trying to get the cap off my pen with my gloves on. Jo saw the whole thing. She’s drawn it in the margin of the logbook, right over the box where I’m meant to write the time."
+    },
+    "byline": {
+      "en": "Cedar Ridge night crew"
+    },
+    "key": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "name": "inkd",
+  "version": "2.0.0",
+  "description": "A headless, agent-native CMS for publishing through MCP.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "cf build",
+    "keys": "node tools/cloudflare.mjs keys",
+    "deploy": "node tools/cloudflare.mjs deploy",
+    "example": "node examples/install.mjs",
+    "owner": "node tools/owner.mjs",
+    "agent:key": "node tools/key.mjs",
+    "mcp:check": "node tools/mcp-check.mjs",
+    "post": "node tools/post.mjs",
+    "markdown": "node tools/markdown.mjs",
+    "image": "node tools/image.mjs",
+    "export": "node tools/transfer.mjs export",
+    "import": "node tools/transfer.mjs import",
+    "build:node": "tsc -p tsconfig.json",
+    "start": "node tools/start.mjs"
+  },
+  "keywords": [
+    "headless-cms",
+    "mcp",
+    "ai-agents",
+    "publishing",
+    "liveblog",
+    "cloudflare-workers"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byrezx/inkd.git"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@simplewebauthn/server": "14.2.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "cf": "1.3.0",
+    "vite": "8.4.5",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

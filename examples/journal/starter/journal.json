@@ -1,0 +1,90 @@
+{
+  "brand": {
+    "en": "Inkd Journal"
+  },
+  "description": {
+    "en": "Life on a small island, told by the people who catch the first bus, bake the bread and stay up counting meteors."
+  },
+  "header": "inline",
+  "footer": {
+    "style": "simple",
+    "line": {
+      "en": "Letters and field notes from the island. Made with Inkd."
+    }
+  },
+  "archive": {
+    "title": {
+      "en": "Latest stories"
+    },
+    "layout": "grid",
+    "featured": true
+  },
+  "mark": "/icon.svg",
+  "accent": "#b93513",
+  "paper": "#fcfbf7",
+  "ink": "#191916",
+  "column": 680,
+  "baseSize": 20,
+  "hero": "panorama",
+  "showAuthor": true,
+  "navigation": [
+    {
+      "target": "archive",
+      "label": {
+        "en": "Stories"
+      }
+    },
+    {
+      "target": "saved",
+      "label": {
+        "en": "Bookmarks"
+      }
+    },
+    {
+      "target": "about",
+      "label": {
+        "en": "About"
+      }
+    }
+  ],
+  "modules": [
+    "hero",
+    "tools",
+    "story",
+    "notes",
+    "credits"
+  ],
+  "defaultCover": {
+    "src": "/relay.svg",
+    "alt": {
+      "en": "A small ferry crosses rolling blue waves under an orange sun. Three birds fly overhead."
+    }
+  },
+  "about": {
+    "title": {
+      "en": "Inkd Journal"
+    },
+    "cover": "/swallow.webp",
+    "alt": {
+      "en": "Two folded paper birds fly across an orange sky."
+    },
+    "sections": [
+      {
+        "heading": {
+          "en": "Above the greengrocer’s"
+        },
+        "copy": {
+          "en": "You can see the ferry coming in from our office window. On Fridays we print a page of letters. Sometimes two people write in about the same morning, and we get to run their stories side by side."
+        }
+      },
+      {
+        "heading": {
+          "en": "Behind the stories"
+        },
+        "copy": {
+          "en": "Inkd Journal is the sample publication that comes with Inkd. The island and its people are fictional. You can follow an edit through the newsroom in “The six o’clock boat”, or take a turn in the editor’s chair and start a journal of your own."
+        }
+      }
+    ]
+  }
+}

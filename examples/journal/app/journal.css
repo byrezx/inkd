@@ -1,0 +1,583 @@
+/* A compact lockup keeps the publication name legible beside the CMS mark. */
+.journalName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24em;
+  font:
+    italic 400 clamp(21px, 2.4vw, 30px)/1 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.journalName em {
+  padding-inline-end: 0.08em;
+  padding-top: 0.18em;
+}
+:is(.edition, .press) :is(.brand, .pressName) .journalName img {
+  height: 1.15em;
+  width: 3.55em;
+  margin: 0;
+  flex: none;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  mix-blend-mode: normal;
+}
+.dark .journalName img,
+.immersive .mast .journalName img {
+  filter: brightness(0) invert(1);
+}
+[lang='fa'] .panoramic .mast .brand,
+[lang='fa'] .panoramic .imprint .brand {
+  font-size: 25px;
+  letter-spacing: normal;
+}
+.panoramic .folio nav button[aria-current] {
+  margin: 0;
+  color: var(--ink);
+}
+.panoramic .folio nav button[aria-current]:after {
+  height: 1.5px;
+  width: 100%;
+  top: 100%;
+  inset-inline-start: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+.panoramic .folio .mast {
+  border-color: var(--line);
+}
+.panoramic .panoramaCover,
+.journal .cover,
+.leadArt {
+  border-radius: 10px;
+}
+.panoramic .printCover img {
+  aspect-ratio: 2.1;
+  object-position: center 12%;
+}
+.journal .cover {
+  aspect-ratio: 1.68;
+}
+.journal .cover img {
+  object-fit: cover;
+}
+.journal .grid .report h2 {
+  min-height: 0;
+}
+.journal .grid .report p {
+  max-width: 50ch;
+}
+.journal .grid .report .cardTools {
+  margin-top: auto;
+}
+.journalLead {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  align-items: center;
+  gap: 5%;
+  padding-bottom: clamp(38px, 4vw, 62px);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(25px, 2.6vw, 44px);
+}
+.leadCopy {
+  min-width: 0;
+}
+.leadLabel,
+.leadMeta,
+.leadActions,
+.leadActions span {
+  display: flex;
+  align-items: center;
+}
+.leadLabel,
+.leadMeta {
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 14px;
+}
+.leadLabel {
+  color: var(--accent);
+  font-weight: 750;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.leadLabel svg {
+  color: var(--accent);
+}
+.leadLabel span,
+.leadMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+.leadLabel span:before,
+.leadMeta span:before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.leadLabel span {
+  font-weight: 650;
+}
+[lang='en'] .journalLead h1 {
+  font-size: clamp(58px, 6.1vw, 90px);
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+  margin: 0.32em 0 0.16em;
+}
+.journalLead h1 a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.journalLead h1 a:hover {
+  color: inherit;
+}
+.journalLead p {
+  color: var(--body);
+  line-height: 1.55;
+  font-size: clamp(17px, 1.45vw, 21px);
+  max-width: 39ch;
+  text-wrap: pretty;
+  letter-spacing: -0.018em;
+}
+.leadMeta {
+  margin: 20px 0 30px;
+  font-size: 13px;
+}
+.leadActions {
+  gap: 14px;
+}
+.leadActions span {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0 21px;
+  min-height: 46px;
+  gap: 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 99px;
+  transition: background 0.25s;
+}
+.leadActions button {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.leadActions button svg {
+  width: 18px;
+}
+.leadArt {
+  overflow: hidden;
+}
+.leadArt img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.journalLead:has(a:hover) .leadActions span {
+  background: var(--accent);
+}
+.journalLead:has(a:focus-visible) .leadActions span {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.journalLead:has(a:hover) .leadArt img {
+  transform: scale(1.025);
+}
+.journal .archiveHead {
+  margin-bottom: 24px;
+}
+.journal .archiveHead :is(h1, h2) {
+  font:
+    700 clamp(24px, 2.2vw, 36px)/1.25 'Manrope Variable',
+    'Vazirmatn Variable',
+    sans-serif;
+  letter-spacing: -0.055em;
+  padding: 0;
+}
+.journal .views .icon {
+  border-radius: 100%;
+  width: 34px;
+  height: 34px;
+}
+.journal .views .icon svg {
+  width: 17px;
+  height: 17px;
+}
+.journal .views .icon[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--soft);
+}
+.journal .grid .cover {
+  margin-bottom: 20px;
+}
+[lang='fa'] .journalLead h1 {
+  letter-spacing: -0.025em;
+  font-size: clamp(46px, 4.7vw, 71px);
+  line-height: 1.45;
+  margin: 0.19em 0;
+}
+[lang='fa'] .journalLead p {
+  letter-spacing: normal;
+  line-height: 1.85;
+}
+[lang='fa'] .leadLabel,
+[lang='fa'] .journal .archiveHead :is(h1, h2) {
+  letter-spacing: normal;
+}
+[lang='fa'] .leadLabel {
+  font-size: 15px;
+}
+@media (min-width: 701px) {
+  .catalogResults.grid.pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journal .pair .report h2 {
+    font-size: clamp(30px, 3vw, 46px);
+  }
+}
+@media (max-width: 1023px) {
+  .journalLead {
+    grid-template-columns: 1fr 1fr;
+    gap: 4%;
+  }
+  .leadArt img {
+    aspect-ratio: 1.04;
+    object-position: 82% center;
+  }
+  .leadMeta {
+    margin: 14px 0 20px;
+  }
+  .panoramic .printCover img {
+    aspect-ratio: 1.65;
+  }
+}
+@media (max-width: 760px) {
+  .journalLead {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 24px;
+  }
+  .journal .catalog {
+    padding-top: 22px;
+  }
+  .leadArt img {
+    aspect-ratio: 1.55;
+  }
+  [lang='en'] .journalLead h1 {
+    font-size: clamp(43px, 10vw, 62px);
+    line-height: 1.04;
+  }
+  [lang='fa'] .journalLead h1 {
+    font-size: clamp(36px, 8vw, 54px);
+  }
+  .leadLabel {
+    font-size: 11px;
+  }
+  .journal .archiveHead {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .journal .archiveHead .catalogFilters {
+    flex: 0 0 auto;
+  }
+  .journal .sort select {
+    font-size: 12px;
+    padding-inline-end: 20px;
+  }
+  .journal .catalogFilters {
+    font-size: 12px;
+  }
+  .journal .archiveHead :is(h1, h2) {
+    font-size: 21px;
+  }
+  .journal .views .icon {
+    width: 30px;
+    height: 32px;
+  }
+  .panoramic .printCover img {
+    aspect-ratio: 1.33;
+  }
+  [lang='fa'] .panoramic .mast .brand {
+    font-size: 21px;
+  }
+}
+@media (max-width: 380px) {
+  .journalName {
+    font-size: 18px;
+  }
+  .press .journalName {
+    font-size: 16px;
+  }
+  .journal .archiveHead {
+    flex-direction: column;
+    align-items: start;
+  }
+  .journal .archiveHead .catalogFilters {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journalLead .leadArt img,
+  .journal .cover img {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Publication pages and non-modal navigation */
+.readerDrawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(455px, 94vw);
+  z-index: 90;
+  background: var(--paper, var(--canvas));
+  color: var(--ink);
+  padding-inline: clamp(20px, 3vw, 36px);
+  padding-bottom: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 14px 65px #1812061c;
+  border-inline-start: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .readerDrawer {
+    animation: slideDrawer 0.21s cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+  [dir='rtl'] .readerDrawer {
+    --entry: -100%;
+  }
+  @keyframes slideDrawer {
+    from {
+      transform: translateX(var(--entry, 100%));
+    }
+  }
+}
+.drawerHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: inherit;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.drawerHead h2 {
+  font-size: 18px;
+  font-weight: 750;
+}
+.drawerHead .icon {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+}
+.readerDrawer .menu {
+  display: grid;
+  gap: 0;
+}
+.readerDrawer .menu :is(button, a, a.language) {
+  font-weight: 600;
+  font-size: 19px;
+  padding-block: 19px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  text-align: start;
+  margin: 0;
+}
+.readerDrawer .menu a.liveNav {
+  justify-content: start;
+}
+.readerDrawer .menu a.language {
+  justify-content: start;
+  gap: 10px;
+}
+.press .readerDrawer .menu a {
+  color: var(--ink);
+}
+.press .pressActions .pressMenu {
+  padding: 8px;
+}
+.aboutPage {
+  padding-block: clamp(40px, 5vw, 80px) 90px;
+}
+.aboutIntro {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: center;
+  gap: 7%;
+  margin-bottom: clamp(42px, 6vw, 100px);
+}
+.aboutIntro:not(:has(img)) {
+  display: block;
+  max-width: 740px;
+}
+.aboutIntro h1 {
+  font-size: clamp(54px, 6.7vw, 96px);
+  line-height: 1.05;
+  margin: 24px 0 18px;
+}
+[lang='fa'] .aboutIntro h1 {
+  font-size: clamp(41px, 5vw, 76px);
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.aboutIntro p {
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.65;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.aboutIntro img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+.aboutIntro a {
+  display: inline-flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 32px;
+  font-size: 15px;
+  font-weight: 700;
+  border-bottom: 1px solid;
+  padding-bottom: 5px;
+}
+.aboutRow {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 5%;
+  padding-block: clamp(28px, 3.5vw, 58px);
+}
+.aboutRow h2 {
+  font-size: clamp(23px, 2.1vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+.aboutRow p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  letter-spacing: -0.012em;
+  line-height: 1.75;
+  max-width: 62ch;
+}
+[lang='fa'] .aboutPage :is(h2, p) {
+  letter-spacing: normal;
+  line-height: 1.95;
+}
+.folio nav a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 9px;
+}
+.panoramaMeta .byline.joint {
+  white-space: normal;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.byline.joint .author {
+  min-width: 0;
+  white-space: normal;
+  justify-content: center;
+}
+@media (max-width: 1023px) {
+  .folio .desktopMenu {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .aboutIntro,
+  .aboutRow {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .aboutIntro img {
+    aspect-ratio: 1.7;
+    object-fit: cover;
+  }
+  .aboutIntro a {
+    margin-top: 20px;
+  }
+  .aboutRow {
+    gap: 12px;
+  }
+  .press .pressActions {
+    gap: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .press .pressActions {
+    gap: 1px;
+  }
+  .press .pressActions a svg {
+    display: none;
+  }
+}
+
+/* Optional template settings. Omitted values preserve each layout's native styling. */
+:is(.edition, .press)[data-width] :is(.wrap, .pressWidth) {
+  max-width: var(--design-width);
+  width: min(91%, var(--design-width));
+}
+:is(.edition, .press)[data-radius]
+  :is(
+    .cover,
+    .art,
+    .art img,
+    .leadArt,
+    .panoramaCover,
+    .aboutIntro img,
+    .liveArt,
+    .noteContent img,
+    .moreReports img
+  ) {
+  border-radius: var(--design-radius);
+}
+:is(.edition, .press)[data-headings] main :is(h1, h2, h3) {
+  font-family: var(--heading-font);
+}
+:is(.edition, .press)[data-prose]
+  main
+  :is(article > p, article > blockquote, .noteContent p, .aboutRow p, .notes li) {
+  font-family: var(--body-font);
+}
+:is(.edition, .press)[data-leading] main :is(article > p, .noteContent p, .aboutRow p, .notes li) {
+  line-height: var(--design-leading);
+}
+.edition :is(h1, h2, h3, p, blockquote)[dir='rtl'],
+.edition[lang='fa']
+  :is(.sizeControl, .preferences, .menu, .sort, .topic, .byline, .footLinks, .cardTools) {
+  letter-spacing: normal;
+}
+.edition .storyGrid article[lang='fa'] > p {
+  font-family: var(--body-font, 'Vazirmatn Variable', sans-serif);
+  line-height: var(--design-leading, 2);
+}
+.edition[lang='fa'] :is(.folio, .imprint) .brand > span {
+  letter-spacing: normal;
+}
