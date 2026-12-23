@@ -18,7 +18,8 @@ function split(source: string) {
       return { type: 'quote', value: chunk.replace(/^> /gm, '') }
     if (/^(#|>|```|~~~|---|!\[|<)/m.test(chunk))
       throw new Problem('Use ## headings, > quotes and paragraphs. Separate blocks with blank lines.')
-    return { type: 'text', value: chunk }
+    // A single line break inside a Markdown paragraph is only wrapping.
+    return { type: 'text', value: chunk.replace(/[ \t]*\n[ \t]*/g, ' ') }
   })
   return { title: title.slice(2), deck, blocks }
 }

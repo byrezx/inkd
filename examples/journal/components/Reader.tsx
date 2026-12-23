@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { SearchPanel } from './SearchPanel'
 import { About, Drawer } from './Publication'
-import { authorLine, date, number, type Edition, type Listing } from '../reader'
+import { authorLine, date, number, wordFit, type Edition, type Listing } from '../reader'
 import type { Lang, Figure, Theme, SiteRoutes } from '../../../contracts/model'
 import { Masthead, Imprint, navigationHref } from './Imprint'
 import { Frontispiece } from './Frontispiece'
@@ -360,7 +360,7 @@ export function Reader({
       <section className={'hero ' + theme.hero} key="hero">
         <div className="intro">
           <div className="kicker">{post.category[lang]}</div>
-          <h1 dir={direction(title)}>
+          <h1 dir={direction(title)} style={wordFit(titleBody)}>
             {titleBody.replaceAll('-', '‑')}
             {title !== titleBody && <span>{emphasis}</span>}
           </h1>
@@ -593,7 +593,7 @@ export function Reader({
         {post.source && (
           <div className="creditLine">
             <a href={post.source} target="_blank" rel="noopener">
-              {t('نوشته اصلی در ', 'First published at ')}
+              {t('منبع: ', 'Source: ')}
               {post.sourceName?.[lang] || new URL(post.source).hostname}
               {fa ? <ArrowUpLeft /> : <ArrowUpRight />}
             </a>

@@ -325,10 +325,12 @@ export function Evidence({
         <span>
           {c ? (fa ? 'داده تعاملی' : 'Interactive') : fa ? 'سند' : 'Document'} {number(index, lang, 2)}
         </span>
-        <button onClick={() => onOpen(fig)}>
-          <FileScan size={16} />
-          {fa ? 'مشاهده اصل' : 'View original'}
-        </button>
+        {fig.src && (
+          <button onClick={() => onOpen(fig)}>
+            <FileScan size={16} />
+            {fa ? 'مشاهده اصل' : 'View original'}
+          </button>
+        )}
       </div>
       <figcaption>{fig.caption[lang]}</figcaption>
       {c ? (

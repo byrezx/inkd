@@ -1,23 +1,15 @@
 {
   "name": "inkd",
-  "version": "2.0.0",
-  "description": "A headless, agent-native CMS for publishing through MCP.",
-  "scripts": {
-    "check": "tsc --noEmit",
-    "build": "cf build",
-    "keys": "node tools/cloudflare.mjs keys",
-    "deploy": "node tools/cloudflare.mjs deploy",
-    "example": "node examples/install.mjs",
-    "owner": "node tools/owner.mjs",
-    "agent:key": "node tools/key.mjs",
-    "mcp:check": "node tools/mcp-check.mjs",
-    "post": "node tools/post.mjs",
-    "markdown": "node tools/markdown.mjs",
-    "image": "node tools/image.mjs",
-    "export": "node tools/transfer.mjs export",
-    "import": "node tools/transfer.mjs import",
-    "build:node": "tsc -p tsconfig.json",
-    "start": "node tools/start.mjs"
+  "version": "1.0.1",
+  "description": "The agent-native CMS. Install it, run it, and publish through MCP.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/byrezx/inkd.git"
   },
   "keywords": [
     "headless-cms",
@@ -27,29 +19,79 @@
     "liveblog",
     "cloudflare-workers"
   ],
-  "type": "module",
-  "private": true,
-  "license": "MIT",
-  "engines": {
-    "node": ">=24.13"
+  "bin": {
+    "inkd": "bin/inkd.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/byrezx/inkd.git"
+  "types": "./dist/src/client.d.ts",
+  "exports": {
+    ".": "./dist/src/client.js",
+    "./ingest": "./dist/src/ingest.js",
+    "./worker": "./dist/src/worker.js",
+    "./engine": "./dist/src/engine.js",
+    "./client": "./dist/src/client.js",
+    "./config": "./dist/src/config.js",
+    "./cloudflare": "./dist/src/cloudflare.js",
+    "./contracts/*": "./dist/contracts/*.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/inkd.mjs",
+    "dist/contracts/*.{js,d.ts}",
+    "dist/src/*.js",
+    "dist/src/{client,cloudflare,config,database,engine,ingest,media,worker}.d.ts",
+    "dist/journal.json",
+    "tools/*.mjs",
+    "migrations/*.sql",
+    "examples/install.mjs",
+    "examples/{dusk,letter,live-open,live-update,observatory}.json",
+    "examples/letter.en.md",
+    "examples/journal/starter/{hello-world,journal}.json",
+    "AGENTS.md",
+    "llms.txt"
+  ],
+  "scripts": {
+    "check": "tsc",
+    "build": "cf build",
+    "build:node": "node scripts/prepare-dist.mjs && tsc -p tsconfig.build.json",
+    "prepack": "npm run build:node",
+    "test": "npm run build:node && node --test tests/*.test.mjs",
+    "test:package": "npm run build:node && node scripts/test-package.mjs",
+    "start": "node tools/start.mjs",
+    "keys": "node tools/cloudflare.mjs keys",
+    "deploy": "node tools/cloudflare.mjs deploy",
+    "example": "node examples/install.mjs",
+    "owner": "node tools/owner.mjs",
+    "agent:key": "node tools/key.mjs",
+    "mcp:check": "node tools/mcp-check.mjs",
+    "post": "node tools/post.mjs",
+    "markdown": "node tools/markdown.mjs",
+    "ingest": "node tools/ingest.mjs",
+    "image": "node tools/image.mjs",
+    "export": "node tools/transfer.mjs export",
+    "import": "node tools/transfer.mjs import"
   },
   "dependencies": {
     "@hono/node-server": "2.1.13",
     "@modelcontextprotocol/client": "2.6.0",
     "@modelcontextprotocol/server": "2.6.0",
     "@simplewebauthn/server": "14.2.1",
+    "marked": "18.4.4",
+    "parse5": "8.1.1",
     "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "cf": "^1.3.0"
+  },
+  "peerDependenciesMeta": {
+    "cf": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.2.3",
-    "cf": "1.3.0",
-    "vite": "8.4.5",
-    "@cloudflare/workers-types": "5.20261217.1",
     "@types/node": "26.6.12",
-    "typescript": "7.1.2"
+    "cf": "1.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
   }
 }

@@ -19,6 +19,7 @@ export const label = (s: string) => clean(s).replace(/([\\[\]<>])/g, '\\$1')
 const cell = (s: string) => label(s).replaceAll('|', '\\|')
 const url = (path: string, base: string) =>
   new URL(path, base).href.replaceAll('(', '%28').replaceAll(')', '%29')
+const inlineText = (s: string) => s.replace(/\[\[[\w-]+\|([^\]]+)\]\]/g, '$1')
 export function markdown({ post, slug }: Edition, lang: Lang, base: string, bilingual: boolean) {
   const fa = lang === 'fa'
   const link = base + '/' + lang + '/' + slug
@@ -55,7 +56,7 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
   } else {
     for (const b of post.blocks) {
       if (b.type === 'heading') chunks.push('## ' + label(b.label[lang]))
-      if (b.type === 'text') chunks.push(b.copy[lang].replace(/\[\[[\w-]+\|([^\]]+)\]\]/g, '$1'))
+      if (b.type === 'text') chunks.push(inlineText(b.copy[lang]))
       if (b.type === 'quote')
         chunks.push(
           b.copy[lang]
@@ -78,11 +79,37 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
           )
         }
       }
-      if (b.type === 'figure') {
+      if (b.type === 'list') {
+        let count = 0
         chunks.push(
-          '![' + label((b.description ?? b.caption)[lang]) + '](' + url(b.src, base) + ')',
-          b.caption[lang],
+          b.items
+            .map((item, i) => {
+              const level = b.levels?.[i] ?? 0
+              const mark = b.ordered && !level ? ++count + '. ' : '- '
+              return '    '.repeat(level) + mark + inlineText(item[lang]).replace(/\s*\n\s*/g, ' ')
+            })
+            .join('\n'),
         )
+      }
+      if (b.type === 'code') {
+        const fence = '`'.repeat(Math.max(3, ...(b.code.match(/`+/g) ?? []).map((run) => run.length + 1)))
+        chunks.push(fence + (b.language ?? '') + '\n' + b.code + '\n' + fence)
+      }
+      if (b.type === 'table') {
+        if (b.caption) chunks.push(b.caption[lang])
+          const line = (cells: string[]) =>
+            '| ' + cells.map((c) => clean(inlineText(c)).replaceAll('|', '\\|')).join(' | ') + ' |'
+        chunks.push(
+          [
+            line(b.columns.map((c) => c[lang])),
+            line(b.columns.map(() => '---')),
+            ...b.rows.map((row) => line(row.map((c) => c[lang]))),
+          ].join('\n'),
+        )
+      }
+      if (b.type === 'figure') {
+        if (b.src) chunks.push('![' + label((b.description ?? b.caption)[lang]) + '](' + url(b.src, base) + ')')
+        chunks.push(b.caption[lang])
         const c = b.chart
         if (c) {
           const detail = c.rows.some((r) => r.detail)

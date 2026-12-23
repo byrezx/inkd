@@ -163,13 +163,43 @@ function createContracts(primary: Language) {
     sequence,
     z.strictObject({ type: z.literal('heading'), label: localized }),
     z.strictObject({ type: z.literal('text'), copy: localized, focus: z.array(id).optional() }),
+    z
+      .strictObject({
+        type: z.literal('list'),
+        ordered: z.boolean().optional(),
+        items: z.array(localized).min(1).max(2000),
+        levels: z
+          .array(z.number().int().min(0).max(6))
+          .optional()
+          .describe('Indent of each item in a nested list, 0 for the outer level'),
+      })
+      .refine((l) => !l.levels || l.levels.length === l.items.length, 'Give every item a level'),
     z.strictObject({
-      type: z.literal('figure'),
-      caption: localized,
-      src: asset,
-      chart: chart.optional(),
-      description: localized.optional(),
+      type: z.literal('code'),
+      code: z.string().min(1).max(100000),
+      language: z.string().max(40).optional(),
     }),
+    z
+      .strictObject({
+        type: z.literal('table'),
+        caption: localized.optional(),
+        columns: z.array(localized).min(1).max(24),
+        rows: z.array(z.array(translated(z.string().max(2000), primary))).min(1).max(500),
+      })
+      .refine(
+        (t) => t.rows.every((row) => row.length === t.columns.length),
+        'Row lengths must match columns',
+      )
+      .describe('Text table. For numbers worth plotting use a figure with a chart.'),
+    z
+      .strictObject({
+        type: z.literal('figure'),
+        caption: localized,
+        src: asset.optional().describe('Required unless the figure has a chart'),
+        chart: chart.optional(),
+        description: localized.optional(),
+      })
+      .refine((f) => f.src || f.chart, 'A figure needs an image or a chart'),
     z.strictObject({ type: z.literal('quote'), copy: localized }),
   ])
   const post = z

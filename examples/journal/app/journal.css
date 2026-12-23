@@ -128,7 +128,8 @@
   font-weight: 650;
 }
 [lang='en'] .journalLead h1 {
-  font-size: clamp(58px, 6.1vw, 90px);
+  font-size: clamp(2rem, 68vw / var(--word, 1), clamp(58px, 6.1vw, 90px));
+  overflow-wrap: anywhere;
   line-height: 0.99;
   letter-spacing: -0.055em;
   margin: 0.32em 0 0.16em;
@@ -558,15 +559,20 @@
   ) {
   border-radius: var(--design-radius);
 }
-:is(.edition, .press)[data-headings] main :is(h1, h2, h3) {
+:is(.edition, .press)[data-headings] main :is(h1, h2, h3),
+:is(.edition, .press)[data-headings] .brand {
   font-family: var(--heading-font);
+}
+.edition[lang='en'][data-headings='serif'] main :is(.hero h1, .journalLead h1, article h2),
+.edition[lang='en'][data-headings='serif'] .brand {
+  letter-spacing: -0.025em;
 }
 :is(.edition, .press)[data-prose]
   main
-  :is(article > p, article > blockquote, .noteContent p, .aboutRow p, .notes li) {
+  :is(article > p, article > blockquote, article .proseList, .noteContent p, .aboutRow p, .notes li) {
   font-family: var(--body-font);
 }
-:is(.edition, .press)[data-leading] main :is(article > p, .noteContent p, .aboutRow p, .notes li) {
+:is(.edition, .press)[data-leading] main :is(article > p, article .proseList, .noteContent p, .aboutRow p, .notes li) {
   line-height: var(--design-leading);
 }
 .edition :is(h1, h2, h3, p, blockquote)[dir='rtl'],

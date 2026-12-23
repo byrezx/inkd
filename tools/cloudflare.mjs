@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { lstatSync, mkdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { project, provision } from './credentials.mjs'
-import { configSchema } from '../contracts/access.ts'
+import { configSchema } from '../dist/contracts/access.js'
 
 const [command, flag, ...extra] = process.argv.slice(2)
 const keys = command === 'keys'
@@ -11,7 +11,7 @@ if (
   extra.length ||
   (flag && flag !== (keys ? '--renew-setup' : '--dry-run'))
 )
-  throw Error('Use npm run keys [-- --renew-setup] or npm run deploy [-- --dry-run]')
+  throw Error('Use npx inkd keys [--renew-setup] or npx inkd deploy [--dry-run]')
 
 const origin = process.env.INKD_ADMIN_ORIGIN
 if (!origin?.startsWith('https://') || new URL(origin).origin !== origin)
@@ -35,7 +35,7 @@ if (keys && !flag) {
     throw Error('Use a private regular file with permissions 600')
   const secrets = JSON.parse(readFileSync(file, 'utf8'))
   if (Object.keys(secrets).length !== 1 || !secrets.INKD_ACCESS)
-    throw Error('Expected the secret file created by npm run keys')
+    throw Error('Expected the secret file created by npx inkd keys')
   const config = configSchema.parse(JSON.parse(secrets.INKD_ACCESS))
   if (config.origin !== origin || config.project !== project)
     throw Error('The project and owner origin must match the original access configuration')

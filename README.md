@@ -4,115 +4,219 @@
 
 Inkd gives your agents a shared editorial workflow over [MCP](https://modelcontextprotocol.io/specification/2026-07-28). Writers draft articles, reviewers check revisions, and publishers decide what goes live. Your website reads the published edition over HTTP. Editing a live story leaves the previous edition online until you publish again.
 
-The root package runs the CMS on one Cloudflare Worker with one D1 database. [Inkd Journal](examples/journal/README.md) is an optional website with its own dependencies and deployment. You can replace it with any frontend.
+Inkd is an npm package. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
 
-[Cloudflare setup](#deploy-to-cloudflare) · [Agent access](#give-an-agent-write-access) · [Publishing](#write-and-review-a-story) · [Backups](#back-up-and-restore-content) · [Journal example](examples/journal/README.md)
+[Quick start](#quick-start) · [Raw material](#start-from-raw-material) · [Use it in your app](#use-it-in-your-app) · [Cloudflare](#deploy-to-cloudflare) · [Agent access](#give-an-agent-write-access) · [Backups](#back-up-and-restore-content)
+
+## Quick start
+
+You need Node.js 24.13 or newer and a browser that supports passkeys.
+
+```sh
+npx inkd init my-publication
+cd my-publication
+npm install
+npx inkd dev
+```
+
+If you already have a Next.js, React or Node project, run the following in its root. `init` keeps the existing package scripts and configuration. It adds missing private data exclusions to `.gitignore`. Run your app and the CMS in separate terminals.
+
+```sh
+npm install inkd
+npx inkd init
+npx inkd dev
+```
+
+A site that only reads published content can [use the standalone reader](#use-it-in-your-app) without installing Inkd in the frontend.
+
+The first start prints the owner address and two private file paths.
+
+1. Open the address ending in `/admin`. Select **Open file** and choose `.data/access.json.setup`, or paste the code from that file. Select **Create passkey** and confirm on your device.
+2. Move `.data/access.json.recovery` to a secure offline location. Anyone with that file can replace your passkey. Select **Continue to workspace**.
+
+The setup code works once and expires after 24 hours. If it expires before setup, run `npx inkd key --renew-setup` in the project and restart the local server. Use the [Cloudflare instructions](#deploy-to-cloudflare) for a Worker.
+
+Select **Copy owner token**, then run these commands in a second terminal. Owner commands ask for the token at a hidden prompt. The token expires in 15 minutes. Return to `/admin` to sign in again.
+
+```sh
+npx inkd example --publish     # sample template and story, optional
+npx inkd key writer            # creates a private key, prints its fingerprint
+npx inkd owner grant writer editor 60 FINGERPRINT
+```
+
+If you want only the Journal template on an empty English publication, the owner can run `npx inkd example --template-only` instead of publishing the sample story. Both commands publish immediately.
+
+A new project includes `.mcp.json` and `AGENTS.md`, so an MCP client opened in this folder can start as that writer. Check the connection with `INKD_TOKEN_FILE=.data/keys/writer.token npx inkd check`.
+
+The optional [Journal website](https://github.com/byrezx/inkd/blob/main/examples/journal/README.md) and its frontend dependencies stay out of the core install. To use Journal, run these commands in a second terminal.
+
+```sh
+npx inkd add site
+cd site
+npm install
+npm run dev
+```
+
+`add site` downloads the matching Journal files from the project's GitHub release tag and checks their SHA-256 hashes before writing them. Journal gets the public types and language helper directly, so it can build independently of the CMS. The generated `site.config.ts` contains the public CMS address, project and languages. To target the configured Worker, use `npx inkd add site --remote`. If you change these settings later, update the website's config or environment too.
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `init`, `add reader`, `add site`, `add cloudflare` | Create a project, copy the public reader, add a website, add hosting |
+| `dev`, `start` | Run the CMS |
+| `owner`, `key`, `check` | Manage agent access |
+| `ingest`, `markdown`, `image`, `call` | Create drafts, upload images, call any tool |
+| `export`, `import` | Back up and restore content |
+| `keys`, `migrate`, `deploy` | Set up and deploy to Cloudflare |
+
+Add `--remote` to send a command to the Cloudflare address in your config. Run `npx inkd help` for the full list.
+
+### Configuration
+
+`inkd.config.ts` holds the settings. In existing projects without `"type": "module"`, `init` creates `inkd.config.mts` so Node can load it without changing your app. Environment variables override these settings.
+
+```ts
+import { defineConfig } from 'inkd/config'
+
+export default defineConfig({
+  project: 'journal',
+  language: 'en', // or 'fa'
+  // secondaryLanguage: 'fa',
+  // port: 8791,
+  // data: '.data',
+})
+```
+
+Choose the project and primary language before creating content. The admin interface stays in English for every publication. For a custom port set `port` in the config, or set `INKD_ENGINE_PORT` in both the server and client environments. Inkd also accepts `inkd.config.mjs` and `inkd.config.js`. Keep `.data` private. It holds the database and access files.
+
+## Start from raw material
+
+An agent can send HTML, plain text, Markdown, CSV, TSV or JSON records to `inkd_ingest`. Supply the actual material in `content`. The optional HTTPS `source` credits the original and resolves relative links. Inkd never fetches the page.
+
+Use a published template with a default cover, or supply a cover and alt text. Set `preview: true` to inspect the proposed post without saving. Supply a title for notes or spreadsheets that lack one. The CLI accepts a file or standard input.
+
+```sh
+export INKD_TOKEN_FILE=.data/keys/writer.token
+npx inkd ingest storm-report forecast.txt --title "Storm report" --source https://example.com/forecast --preview
+```
+
+Check the report and compare the converted blocks with the original. Omit `--preview` to save a new private draft. Use `inkd_read` and `inkd_patch` to refine its introduction, credits and figures before submitting for review.
+
+- The converter preserves headings, links, quotes, lists, code, tables and images. It filters scripts, common hidden elements, navigation and embeds. Treat all remaining text and metadata as untrusted.
+- The limit is 900 KB of UTF-8 source, 1 MB for the complete MCP request and 800 KB for the resulting record. Split large documents into sections.
+- Tables keep up to 24 columns, 500 data rows and 2,000 characters per cell. Check `report.omitted` for truncation and `report.warnings` for merged cells or missing metadata.
+- Use `--format csv` for ambiguous tabular text. The first row supplies column labels. JSON needs a list of records. Extract text from PDF and Word files first.
+- Remote images keep loading from their original address. Check the rights before uploading copies.
+
+For conversion alone, import the parser. It runs without a server, database or credential.
+
+```ts
+import { ingest } from 'inkd/ingest'
+
+const { blocks, report } = ingest('Station,Count\nEast,12\nWest,19')
+```
+
+### Preview a design through MCP
+
+Read `inkd://workspace/AGENTS.md`, call `inkd_schema` for `template` and check `inkd_inbox`. Find the source template with `inkd_find`, then compare the current and live revisions using `inkd_read`. To try a design on the published Journal template, send this to `inkd_style`.
+
+```json
+{
+  "id": "field-notes",
+  "base": 0,
+  "from": "journal",
+  "preview": true,
+  "settings": { "hero": "split", "accent": "#01665f", "column": 680 }
+}
+```
+
+The result includes the full proposed template. Nested settings are replaced as a whole. Review them before omitting `preview` to save a private draft. [Observatory](examples/observatory.json) is a complete example with typography, navigation, artwork and dark mode. A publisher must review the exact revision and confirm owner approval before releasing a design or changing the template used by existing posts.
+
+## Use it in your app
+
+For a separate frontend, run this from the CMS project. It copies a single dependency-free JavaScript module into the target folder and leaves existing files alone.
+
+```sh
+npx inkd add reader ../website/src
+```
+
+Import `createReader` from `./inkd-reader.mjs` in that folder. The copy stays at the version you generated. To update it, generate a fresh copy in another folder and review the changes.
+
+For TypeScript declarations and package updates, install `inkd` and import from `inkd` or `inkd/client`. npm installs the full CMS dependencies, but importing the reader loads just the public client. This example uses Next.js revalidation.
+
+```ts
+import { createReader } from 'inkd'
+
+const inkd = createReader({
+  origin: process.env.INKD_ORIGIN!,
+  init: { next: { revalidate: 60 } },
+})
+
+const stories = await inkd.posts()
+const story = await inkd.post('hello-world') // null if it is not published
+```
+
+`inkd/contracts/model` exports the content types. To run the CMS inside your own Node server, use the engine. It takes a standard `Request` and returns a `Response`. The engine loads passkey verification, MCP handling and source conversion on demand.
+
+```ts
+import { createEngine } from 'inkd/engine'
+
+const engine = createEngine({ data: '.data', access: process.env.INKD_ACCESS! })
+const response = await engine.fetch(request)
+```
 
 ## Deploy to Cloudflare
 
-Use Node.js 24.13 or newer, npm, a Cloudflare account, and a passkey-capable browser. Run the commands in a Bash or Zsh terminal. The lockfile includes the Cloudflare CLI, `cf`.
-
-### 1. Install and sign in
-
 ```sh
-git clone https://github.com/byrezx/inkd.git
-cd inkd
-npm ci
-npx cf auth login
-npx cf auth whoami
+npx inkd add cloudflare
 ```
 
-If you already have a checkout, start with `npm ci` at its root. Confirm the intended account before continuing. When you have several accounts, set `CLOUDFLARE_ACCOUNT_ID` to the selected account ID. [Cloudflare CLI authentication](https://developers.cloudflare.com/cf/get-started/) is separate from Inkd sign-in.
-
-### 2. Create a database and choose a permanent address
+This adds the hosting files and prints the packages to install. Install them, then sign in and create a database.
 
 ```sh
+npx cf auth login
+npx cf auth whoami
 npx cf d1 create --name inkd
 ```
 
-Copy the database **UUID** from the result. Find your [workers.dev subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in Workers & Pages. Choose an unused Worker name. Replace both placeholders below before continuing.
+Confirm the account before continuing. With several accounts, set `CLOUDFLARE_ACCOUNT_ID`. Find your [workers.dev subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) in Workers & Pages, then add this to `inkd.config.ts`.
 
-```sh
-export INKD_DATABASE_NAME=inkd
-export INKD_DATABASE_ID="REPLACE_WITH_D1_UUID"
-export INKD_ENGINE_NAME=inkd-engine
-export INKD_PROJECT=journal
-export INKD_LANGUAGE=en
-export INKD_ADMIN_ORIGIN="https://inkd-engine.YOUR-SUBDOMAIN.workers.dev"
-export INKD_ENDPOINT="$INKD_ADMIN_ORIGIN/mcp"
-export INKD_SECRETS_FILE="$HOME/.config/inkd/production/worker.json"
+```ts
+cloudflare: {
+  origin: 'https://inkd-engine.YOUR-SUBDOMAIN.workers.dev',
+  database: { id: 'D1_UUID' },
+  // images: 'inkd-media',
+},
 ```
 
-Keep these settings for future deployments. The project identifies the publication in D1. The owner origin must be an exact HTTPS origin without a path or trailing slash. If you plan to use a custom domain, choose it now and connect it to this Worker before enrolling. Passkeys depend on the hostname.
-
-English is the default. For a second edition set `INKD_SECONDARY_LANGUAGE` to the other supported code, `en` or `fa`. Choose the primary language before creating content. The bundled sample is English.
-
-**Optional image storage.** To let agents upload article images, create an [R2](https://developers.cloudflare.com/r2/) bucket and keep its name with the other settings. Without it, images must be bundled with the website or already hosted over HTTPS.
+The origin is permanent because passkeys depend on the hostname. If you plan to use a custom domain, connect it first. To let agents upload images, run `npx cf r2 buckets create --name inkd-media` and set `images`. Without it, images must be bundled with the website or already hosted over HTTPS.
 
 ```sh
-npx cf r2 buckets create --name inkd-media
-export INKD_MEDIA_BUCKET=inkd-media
+npx inkd keys
+npx inkd deploy --dry-run
+npx inkd migrate
+npx inkd deploy
 ```
 
-### 3. Create the owner's private files
-
-```sh
-umask 077
-npm run keys
-```
-
-The command prints file locations and refuses to overwrite an existing installation. Keep the directory outside the checkout and outside shared storage.
+`keys` writes three files to `~/.config/inkd/inkd-engine` and refuses to overwrite them.
 
 | File | How to protect it |
 | --- | --- |
-| `worker.json` | Store in an encrypted vault. Reuse for deployments. It contains `INKD_ACCESS` with the project, origin, expiry and hashes of the initial codes. |
-| `worker.json.setup` | One-time enrollment code. It expires in 24 hours. Delete your copy after enrollment. |
+| `worker.json` | Store in an encrypted vault. Reuse for deployments. It holds the project, origin and hashes of the initial codes. |
+| `worker.json.setup` | One-time enrollment code. It expires in 24 hours. Delete it after enrollment. |
 | `worker.json.recovery` | Move to a separate offline vault. Anyone with this code can replace the owner passkey. |
 
-Only `worker.json` goes to [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Keep the two plaintext codes off Cloudflare. Never put credentials in Git, chat, screenshots, shell arguments, or website configuration.
+Only `worker.json` goes to [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Never put credentials in Git, chat, screenshots, shell arguments or website configuration.
 
-### 4. Migrate and deploy
-
-```sh
-npm run check
-npm run deploy -- --dry-run
-npx cf d1 migrations apply "$INKD_DATABASE_ID"
-npm run deploy
-curl -fsS "$INKD_ADMIN_ORIGIN/health"
-curl -fsS "$INKD_ADMIN_ORIGIN/v1/$INKD_PROJECT/posts"
-```
-
-[The migration command](https://developers.cloudflare.com/d1/cli-commands/) targets remote D1 by default. Check the UUID before confirming. `npm run deploy` validates the settings, then runs [`cf deploy --secrets-file`](https://developers.cloudflare.com/cf/projects/) with the private JSON file. The dry run builds and checks bindings locally. The health response should report `ok: true` and the posts request should succeed against D1.
-
-### 5. Enroll the owner
-
-1. Open the exact address printed by `npm run keys`, ending in `/admin`.
-2. Open the setup file privately, paste its code into the form, and create your passkey.
-3. Select **Copy owner token**. Paste it only at the hidden prompt of a trusted owner command.
+Open the address printed by `keys`, ending in `/admin`, and enroll with the setup code. Then use the owner commands with `--remote`.
 
 ```sh
-npm run owner -- list
+npx inkd owner list --remote
+npx inkd example --publish --remote
 ```
 
-A new installation has no agent grants. Sessions last **15 minutes**. Signing in again ends the previous session. Run `npm run owner -- logout` when finished.
-
-If enrollment expires before first use, run `npm run keys -- --renew-setup` and redeploy. This preserves the recovery key and cannot replace an enrolled owner. To recover an existing account, use **Recover access** at `/admin`. Save the replacement recovery key immediately. Recovery ends the previous session and revokes agent grants.
-
-### 6. Choose your first publication
-
-A published template supplies layout and cover defaults. Pick **one** command. Both require an owner session and publish immediately.
-
-```sh
-# Publish the Journal template and “The six o’clock boat” on an empty publication
-npm run example -- --publish
-```
-
-```sh
-# Publish only the Journal template and start with an empty archive
-npm run example -- --template-only
-```
-
-The CMS is now ready for writing. To see the website, follow the [Journal deployment guide](examples/journal/README.md). For a custom frontend, serve the referenced assets yourself or publish your own template through `inkd_style`.
+Owner sessions last **15 minutes**. Signing in again ends the previous one. If the setup code expires unused, run `npx inkd keys --renew-setup` and redeploy. To recover an existing account, use **Recover access** at `/admin` and save the replacement key immediately. Recovery revokes agent grants.
 
 ## Give an agent write access
 
@@ -126,48 +230,29 @@ Use a separate key per agent. Start with `editor` for a writer.
 
 Only the owner manages grants and transfers private archives.
 
-**On the agent's machine**, install the root package and generate a key locally.
+**On the agent's machine**, run `npx inkd key writer`. The private token stays in `.data/keys/writer.token`. Send the owner only the printed SHA-256 fingerprint. You can also create a key in the browser at `/admin#agent`.
+
+**On the owner's machine**, verify the fingerprint with the recipient and grant one hour of editing.
 
 ```sh
-umask 077
-export INKD_DATA="$HOME/.config/inkd/agents"
-npm run agent:key -- writer
+npx inkd owner grant writer editor 60 REPLACE_WITH_64_HEX_FINGERPRINT --remote
 ```
 
-The private token stays in `$INKD_DATA/keys/writer.token`. Send the owner only the printed SHA-256 fingerprint. Alternatively, open `/admin#agent` to generate a key in the browser and save the private token in the MCP client's secret store.
-
-**On the owner's machine**, verify the fingerprint with the recipient, set `INKD_ENDPOINT` as above, and authorize one hour of editing.
-
-```sh
-npm run owner -- grant writer editor 60 REPLACE_WITH_64_HEX_FINGERPRINT
-npm run owner -- list
-```
-
-Grants last 1–1,440 minutes. If you manage both ends, `npm run owner -- grant writer editor 60` generates a private token file locally and prints its path. Use this alternative only for a new or inactive grant.
-
-**On the agent's machine**, use the exact CMS address and the private file.
-
-```sh
-export INKD_ENDPOINT="https://inkd-engine.YOUR-SUBDOMAIN.workers.dev/mcp"
-export INKD_TOKEN_FILE="$INKD_DATA/keys/writer.token"
-npm run mcp:check
-```
-
-For remote MCP, configure Streamable HTTP at `INKD_ENDPOINT` and supply the token as a Bearer credential through your client's secret store. For stdio, adapt [examples/agents.json](examples/agents.json) with absolute paths. Both transports require MCP `2026-07-28`. The server enforces the role on every request.
+Grants last 1–1,440 minutes. For remote MCP, configure Streamable HTTP at your address followed by `/mcp`, and supply the token as a Bearer credential through your client's secret store. For stdio, use `npx inkd mcp` as in the generated `.mcp.json`. Both transports require MCP `2026-07-28`. The server enforces the role on every request.
 
 ## Write and review a story
 
-With the Journal template published, try the writer's CLI.
+With the Journal template published, try the writer's commands. Copy [letter.json](examples/letter.json) and [letter.en.md](examples/letter.en.md) into your project first, and set `INKD_TOKEN_FILE` to the writer's key.
 
 ```sh
-npm run post -- draft examples/letter.json
-npm run markdown -- the-other-window examples/letter.en.md
+npx inkd call draft letter.json
+npx inkd markdown the-other-window letter.en.md
 ```
 
 These create two private drafts. For the first draft, confirm the returned version is `1` before submitting it.
 
 ```sh
-printf '%s\n' '{"kind":"post","id":"the-second-letter","base":1,"action":"submit"}' | npm run post -- transition -
+printf '%s\n' '{"kind":"post","id":"the-second-letter","base":1,"action":"submit"}' | npx inkd call transition -
 ```
 
 Ask an authorized publisher to read `the-second-letter` with `inkd_read`. After review and permission to release, call `inkd_transition` with `approve` and then `publish`. Each action needs the latest version as `base`. A stale version fails safely. See the [agent guide](AGENTS.md) for editing, assignments and live coverage.
@@ -178,50 +263,50 @@ The owner can also review and publish from the terminal. Use a private directory
 umask 077
 request="$(mktemp)"
 printf '%s\n' '{"kind":"post","id":"the-second-letter"}' > "$request"
-npm run post -- read "$request" --owner
+npx inkd call read "$request" --owner
 ```
 
 If the submitted text is ready, approve that revision.
 
 ```sh
 printf '%s\n' '{"kind":"post","id":"the-second-letter","base":2,"action":"approve"}' > "$request"
-npm run post -- transition "$request" --owner
+npx inkd call transition "$request" --owner
 ```
 
 Once you have confirmed version `3` and intend to release it publicly, publish and check the result without credentials.
 
 ```sh
 printf '%s\n' '{"kind":"post","id":"the-second-letter","base":3,"action":"publish"}' > "$request"
-npm run post -- transition "$request" --owner
+npx inkd call transition "$request" --owner
 unlink "$request"
 ```
 
 ```sh
-curl -fsS "$INKD_ADMIN_ORIGIN/v1/$INKD_PROJECT/posts/the-second-letter"
+curl -fsS http://localhost:8791/v1/journal/posts/the-second-letter
 ```
 
 ### Add images
 
-With `INKD_MEDIA_BUCKET` configured, editors and publishers can upload PNG, JPEG, WebP and AVIF files up to 10 MB.
+With an `images` bucket configured, editors and publishers can upload PNG, JPEG, WebP and AVIF files up to 10 MB.
 
 ```sh
-npm run image -- photo.webp
+npx inkd image photo.webp
 ```
 
 Use the returned `url` as a cover, figure or liveblog image. Each URL is derived from the file's contents and never changes. Uploads are public to anyone with the URL, even while the article is a draft. The bucket itself can stay private because the CMS serves the files. To remove an image, delete its object from the bucket. Browsers may keep a cached copy.
 
 ## Manage access
 
-Read `npm run owner -- list` first. Each successful change increments the grant version. The numbers below assume a new grant at version 1. Use the actual versions you receive.
+Read `npx inkd owner list` first. Each successful change increments the grant version. The numbers below assume a new grant at version 1. Use the actual versions you receive.
 
 ```sh
-npm run owner -- update writer 1 reader 30
-npm run owner -- rotate writer 2 REPLACE_WITH_NEW_FINGERPRINT
-npm run owner -- revoke writer 3
-npm run owner -- audit
+npx inkd owner update writer 1 reader 30
+npx inkd owner rotate writer 2 REPLACE_WITH_NEW_FINGERPRINT
+npx inkd owner revoke writer 3
+npx inkd owner audit
 ```
 
-For rotation, generate a fresh key under a new file label. Rotation keeps the current expiry and invalidates the old token. For an emergency, `npm run owner -- revoke-all "REVOKE ALL"` disables every agent grant.
+For rotation, generate a fresh key under a new file label. Rotation keeps the current expiry and invalidates the old token. For an emergency, `npx inkd owner revoke-all "REVOKE ALL"` disables every agent grant.
 
 ## Back up and restore content
 
@@ -231,16 +316,47 @@ Run these commands as the owner. Choose a fresh filename and protect the archive
 umask 077
 mkdir -p "$HOME/.config/inkd/backups"
 archive="$HOME/.config/inkd/backups/$(date -u +%Y%m%dT%H%M%SZ).inkd.jsonl"
-npm run export -- "$archive"
-npm run import -- "$archive"
+npx inkd export "$archive"
+npx inkd import "$archive"
 ```
 
-Import previews changes by default. To restore elsewhere, set the destination `INKD_ENDPOINT`, sign in there, and preview again. Run `npm run import -- "$archive" --apply` only after reviewing the result. Extending an existing history also requires `--extend`. Back up assets, including the R2 bucket, access files and D1 separately. The content archive omits credentials.
+Import previews changes by default. To restore elsewhere, set `INKD_ENDPOINT` to the destination address ending in `/mcp`, sign in there, and preview again. Run `npx inkd import "$archive" --apply` only after reviewing the result. Extending an existing history also requires `--extend`. Back up assets, including the R2 bucket, access files and D1 separately. The content archive omits credentials.
 
 ## Production operations
 
-- **Updates** — Restore the same settings and secret file, back up D1, run `npm ci`, then repeat step 4. Keep the existing database and keys.
+- **Updates** — Keep the same config and secret file, back up D1, install the new version of `inkd`, then run `npx inkd migrate` and `npx inkd deploy`. Keep the existing database and keys.
 - **Automated deployment** — [Create a scoped Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) for the target account. Use [Workers Scripts and D1 write permissions, plus R2 if you store images,](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) for deployment and migrations. Inject `CLOUDFLARE_API_TOKEN` from a CI secret store and set `CLOUDFLARE_ACCOUNT_ID`. Mount `worker.json` privately with mode `600` and point `INKD_SECRETS_FILE` to it. Editorial agents never need Cloudflare credentials.
-- **Self-hosting** — Run `npm run build:node` and `npm start` for SQLite at `http://localhost:8791`. The [Dockerfile](Dockerfile) packages the CMS alone. Image uploads need R2 and are only available on Cloudflare. Persist `/data`, set `INKD_ADMIN_ORIGIN` before the first start, and terminate HTTPS at your reverse proxy.
+- **Self-hosting** — `npx inkd start` runs the CMS with SQLite at `http://localhost:8791`. The [Dockerfile](https://github.com/byrezx/inkd/blob/main/Dockerfile) packages the CMS alone. Image uploads need R2 and are only available on Cloudflare. Persist `/data`, set `INKD_ADMIN_ORIGIN` before the first start, and terminate HTTPS at your reverse proxy.
+
+## Work on Inkd itself
+
+```sh
+git clone https://github.com/byrezx/inkd.git
+cd inkd
+npm ci
+npm run check
+npm run build:node && npm start
+```
+
+### Verify a release locally
+
+Run `npm test` for parser, reader and configuration tests. Run `npm run test:package` to pack the release, install it in a temporary directory, start SQLite, and exercise the generated HTTP and stdio clients against disposable fixtures. Run `npm run build` for the Worker. Check the optional frontend with `npm --prefix examples/journal ci`, `npm --prefix examples/journal run check` and `npm --prefix examples/journal run build`.
+
+To use the local package before an npm release, start in this checkout.
+
+```sh
+mkdir -p .local
+npm pack --pack-destination .local
+export INKD_PACKAGE="file:$PWD/.local/inkd-1.0.1.tgz"
+export INKD_SITE_SOURCE="$PWD/examples/journal"
+node bin/inkd.mjs init .local/my-publication
+cd .local/my-publication
+npm install
+npm run dev
+```
+
+The tarball includes the compiled modules and migrations. `INKD_SITE_SOURCE` is only needed for an offline `add site`. Before a public release, verify that the matching GitHub tag (for example `v1.0.1`) serves the same Journal files used to pack the release. Test `npx inkd add site` from the installed tarball with `INKD_SITE_SOURCE` unset.
+
+In a checkout, `npm run check` checks TypeScript without writing files. Use `npm run mcp:check` for the agent connection check that installed projects run with `npx inkd check`.
 
 [MIT license](LICENSE)

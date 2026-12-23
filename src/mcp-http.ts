@@ -7,7 +7,6 @@ import {
 import { identify } from './access.ts'
 import type { AccessConfig } from '../contracts/access.ts'
 import type { Database } from './database.ts'
-import { createServer } from './mcp-server.ts'
 import { Store } from './store.ts'
 
 // Shared by MCP and image uploads. Returns the refusal when the request is not from a current key.
@@ -52,6 +51,7 @@ export async function handleMcp(
 
   // Never reuse a role-specific registry across requests. SQL write guards recheck grants at commit.
   const { agent, agents } = identity
+  const { createServer } = await import('./mcp-server.ts')
   const handler = createMcpHandler(() => createServer(new Store(db, agent, languages), agents), {
     legacy: 'reject',
     maxRequestBodySize: 1_000_000,

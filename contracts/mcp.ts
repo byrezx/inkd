@@ -1,6 +1,6 @@
 // Single protocol policy for the Worker, Node engine, stdio bridge and all bundled clients.
 export const protocolRevision = '2026-07-28'
-export const cmsVersion = '2.0.0'
+export const cmsVersion = '1.0.1'
 
 export function serverOptions() {
   return {

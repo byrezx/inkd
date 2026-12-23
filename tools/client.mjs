@@ -1,10 +1,10 @@
 import { createInterface } from 'node:readline'
 import { Writable } from 'node:stream'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { clientOptions, cmsVersion } from '../contracts/mcp.ts'
+import { clientOptions, cmsVersion } from '../dist/contracts/mcp.js'
 import { credential } from './credentials.mjs'
 
-const origin = 'http://127.0.0.1:' + Number(process.env.INKD_ENGINE_PORT || 8791)
+const origin = 'http://127.0.0.1:' + Number(process.env.INKD_ENGINE_PORT || process.env.PORT || 8791)
 export const endpoint = new URL(process.env.INKD_ENDPOINT || origin + '/mcp')
 
 function newClient(name) {

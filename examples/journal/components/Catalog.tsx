@@ -14,7 +14,7 @@ import {
   List,
 } from 'lucide-react'
 import type { Lang, Theme } from '../../../contracts/model'
-import { date, number, type Listing } from '../reader'
+import { date, number, wordFit, type Listing } from '../reader'
 
 type Props = { lang: Lang; posts: Listing[]; theme: Theme; savedOnly: boolean; reset: () => void }
 export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
@@ -80,7 +80,7 @@ export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
               {t('برگزیده', 'Featured')}
               <span>{feature.category[lang]}</span>
             </div>
-            <h1 dir={direction(feature.title[lang])}>
+            <h1 dir={direction(feature.title[lang])} style={wordFit(feature.title[lang])}>
               <a href={'/' + lang + '/' + feature.id}>{feature.title[lang]}</a>
             </h1>
             <p dir={direction(feature.summary?.[lang] || feature.deck[lang])}>

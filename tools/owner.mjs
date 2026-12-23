@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto'
 
 const [action, ...args] = process.argv.slice(2)
 function usage() {
-  console.error(`Use npm run owner -- <command>
+  console.error(`Use npx inkd owner <command>
  list [offset]                  audit [offset]
  grant <name> <role> <minutes> [fingerprint]
  update <name> <version> <role> [minutes]

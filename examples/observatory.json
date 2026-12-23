@@ -1,0 +1,44 @@
+{
+  "from": "journal",
+  "id": "observatory",
+  "base": 0,
+  "settings": {
+    "brand": { "en": "Observatory" },
+    "description": { "en": "Field notes on the planet, the oceans and the night sky." },
+    "header": "inline",
+    "archive": { "title": { "en": "Field notes" }, "layout": "list", "featured": true },
+    "navigation": [
+      { "target": "archive", "label": { "en": "Field notes" } },
+      { "target": "figures", "label": { "en": "Charts" } },
+      { "target": "about", "label": { "en": "About" } }
+    ],
+    "about": {
+      "title": { "en": "Observatory" },
+      "sections": [
+        {
+          "heading": { "en": "Behind the charts" },
+          "copy": { "en": "We pair each chart with the data behind it. Follow the source link at the end of each story to check the original records." }
+        }
+      ]
+    },
+    "defaultCover": {
+      "src": "/ridge.webp",
+      "alt": { "en": "A meteor streaks above a mountain observatory at night." }
+    },
+    "design": {
+      "headingFont": "serif",
+      "bodyFont": "sans",
+      "contentWidth": 1220,
+      "lineHeight": 1.75,
+      "imageRadius": 6,
+      "dark": { "paper": "#101c2f", "ink": "#f0f5f7", "accent": "#74d9c1" }
+    },
+    "footer": { "style": "simple", "line": { "en": "Field notes on the planet, the oceans and the night sky." } },
+    "accent": "#01665f",
+    "paper": "#f7f8f4",
+    "ink": "#13243f",
+    "baseSize": 18,
+    "column": 680,
+    "hero": "split"
+  }
+}

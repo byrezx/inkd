@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { id, kind, editorialState } from '../contracts/model.ts'
 import { streams } from '../contracts/live.ts'
 import { guarded, recordOutput } from './mcp-result.ts'
-import { Problem, reservedPostIds, type Store } from './store.ts'
+import { maxRecordBytes, Problem, reservedPostIds, type Store } from './store.ts'
 
 const format = 'inkd/1'
 const count = z.number().int().nonnegative()
@@ -127,7 +127,7 @@ function validate(store: Store, row: Revision) {
     if (row.kind === 'post' && reservedPostIds.includes(row.id))
       throw new Problem('Reserved publication slug')
     body = store.models[row.kind].parse(row.body)
-    if (new TextEncoder().encode(JSON.stringify(body)).length > 800000)
+    if (new TextEncoder().encode(JSON.stringify(body)).length > maxRecordBytes)
       throw new Problem('Record exceeds 800 KB')
   }
   return { ...row, body }

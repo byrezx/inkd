@@ -1,6 +1,6 @@
 // Read-only connection check for a configured agent. No prompts, article content or secrets in logs.
 import { SdkErrorCode } from '@modelcontextprotocol/client'
-import { protocolRevision } from '../contracts/mcp.ts'
+import { protocolRevision } from '../dist/contracts/mcp.js'
 import { connect } from './client.mjs'
 
 let session

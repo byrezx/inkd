@@ -24,6 +24,9 @@ export function authorNames(author: Story['author'], lang: Lang) {
 export function authorLine(author: Story['author'], lang: Lang) {
   return new Intl.ListFormat(lang, { type: 'conjunction' }).format(authorNames(author, lang))
 }
+// Fit ordinary words to the column. Very long strings wrap at the minimum font size.
+export const wordFit = (title: string) =>
+  ({ '--word': title.split(/\s+/).reduce((width, word) => Math.max(width, word.length), 1) }) as Record<string, number>
 export function number(x: number, lang: Lang, pad = 1) {
   return x.toLocaleString(lang === 'fa' ? 'fa-IR' : 'en-US', {
     minimumIntegerDigits: pad,

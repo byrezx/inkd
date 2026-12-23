@@ -436,12 +436,13 @@ article h2,
   margin: 64px 0 20px;
   text-wrap: pretty;
 }
-article h2:first-of-type,
+article h2:first-child,
 .fullMap h2,
 .notes h2 {
   margin-top: 0;
 }
 article > p,
+article .proseList,
 .notes li {
   color: var(--body);
   font-weight: 425;
@@ -450,7 +451,8 @@ article > p,
   margin-bottom: 1.15em;
   text-align: start;
 }
-[lang='en'] article > p {
+[lang='en'] article > p,
+[lang='en'] article .proseList {
   font:
     normal calc(var(--copy) + 1px)/1.75 Georgia,
     serif;
@@ -1361,8 +1363,11 @@ figcaption {
 }
 .scrollTable {
   overflow: auto;
-  max-height: 470px;
   scrollbar-width: thin;
+}
+/* Short tables show every row. Only long ones scroll. */
+.scrollTable:has(tbody tr:nth-child(13)) {
+  max-height: 600px;
 }
 table {
   border-collapse: collapse;
@@ -1558,4 +1563,66 @@ td:first-child {
     flex-basis: 45%;
     padding: 8px;
   }
+}
+
+/* Lists, code and text tables, including those made from imported material. */
+article > p {
+  white-space: pre-line;
+}
+article .proseList {
+  margin: 0 0 1.4em;
+  padding-inline-start: 1.5em;
+}
+article .proseList li {
+  margin-block: 0.4em;
+  overflow-wrap: anywhere;
+}
+article .proseList li::marker {
+  color: var(--accent);
+}
+article .codeBlock {
+  margin: 0 0 1.6em;
+  padding: 1em 1.2em;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 0.78em;
+  line-height: 1.6;
+}
+article .textTable {
+  margin: 0 0 1.8em;
+  max-height: 34rem;
+  overflow: auto;
+  border-block: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  font-size: 0.78em;
+  line-height: 1.45;
+}
+article .textTable table {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+article .textTable caption {
+  padding: 0.8em 0;
+  text-align: start;
+  font-weight: 600;
+}
+article .textTable th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font-weight: 600;
+}
+article .textTable :is(th, td) {
+  min-width: 7ch;
+  max-width: 36ch;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  word-break: normal;
+  padding: 0.6em 0.9em 0.6em 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  text-align: start;
+  vertical-align: top;
 }

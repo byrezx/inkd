@@ -14,7 +14,7 @@ if (
   (extend && !apply)
 ) {
   console.error(
-    'Use npm run export -- site.inkd.jsonl or npm run import -- site.inkd.jsonl [--apply [--extend]]',
+    'Use npx inkd export site.inkd.jsonl or npx inkd import site.inkd.jsonl [--apply [--extend]]',
   )
   process.exit(2)
 }

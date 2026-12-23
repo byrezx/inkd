@@ -2,8 +2,7 @@
 !package.json
 !package-lock.json
 !tsconfig.json
-!cloudflare.config.ts
-!vite.config.ts
+!tsconfig.build.json
 !contracts/
 !contracts/*.ts
 !src/

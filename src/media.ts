@@ -1,6 +1,12 @@
 import type { AccessConfig } from '../contracts/access.ts'
 import type { Database } from './database.ts'
-import { authenticate } from './mcp-http.ts'
+
+// The subset of R2 used by the Worker. Consumers can use it without installing ambient Worker types.
+export interface MediaBucket {
+  head(key: string): Promise<{ size: number; body?: never } | null>
+  get(key: string): Promise<{ size: number; body: ReadableStream<Uint8Array> } | null>
+  put(key: string, bytes: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<unknown>
+}
 
 // Images are stored under the SHA-256 of their bytes, so a published URL can never change its content.
 const limit = 10_000_000
@@ -50,12 +56,13 @@ export async function uploadImage(
   request: Request,
   db: Database,
   cfg: AccessConfig,
-  bucket: R2Bucket | undefined,
+  bucket: MediaBucket | undefined,
 ) {
   const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
   const reply = (body: unknown, status: number) => Response.json(body, { status, headers })
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { ...headers, Allow: 'POST' } })
+  const { authenticate } = await import('./mcp-http.ts')
   const identity = await authenticate(request, db, cfg, headers)
   if (identity instanceof Response) return identity
   if (identity.agent.role === 'reader') return reply({ error: 'Editor permission required' }, 403)
@@ -77,7 +84,7 @@ export async function uploadImage(
   )
 }
 
-export async function serveImage(request: Request, pathname: string, bucket: R2Bucket | undefined) {
+export async function serveImage(request: Request, pathname: string, bucket: MediaBucket | undefined) {
   const headers = new Headers({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
   if (!['GET', 'HEAD'].includes(request.method)) {
     headers.set('Allow', 'GET, HEAD')
@@ -97,7 +104,7 @@ export async function serveImage(request: Request, pathname: string, bucket: R2B
   headers.set('Content-Security-Policy', "default-src 'none'; sandbox")
   headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
   headers.set('ETag', etag)
-  const body = 'body' in object ? (object as R2ObjectBody).body : null
+  const body = object.body ?? null
   if (request.headers.get('If-None-Match') === etag) {
     await body?.cancel()
     return new Response(null, { status: 304, headers })

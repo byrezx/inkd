@@ -41,6 +41,10 @@ export function draw(
       '#d4d3ce',
     ]
     const compact = container.clientWidth < 420
+    // Tilt the names when the longest one is wider than its share of the axis.
+    const labelSize = compact ? 10 : 11
+    const longest = Math.min(130, Math.max(...chart.rows.map((r) => r.name[lang].length)) * labelSize * 0.58)
+    const crowded = longest + 6 > (container.clientWidth - 54) / chart.rows.length
     const format = (v: number) => number(v, lang) + (circle ? (lang === 'fa' ? '٪' : '%') : '')
     const common = {
       animation: motion,
@@ -82,14 +86,16 @@ export function draw(
           }
         : {
             ...common,
-            grid: { left: 38, right: 16, bottom: compact ? 85 : 46, top: 32 },
+            grid: { left: 38, right: 16, bottom: crowded ? 34 + longest * 0.55 : 46, top: 32 },
             xAxis: {
               type: 'category',
               data: chart.rows.map((r) => r.name[lang]),
               axisLabel: {
                 interval: 0,
-                rotate: compact ? 33 : 0,
-                fontSize: compact ? 10 : 11,
+                rotate: crowded ? 33 : 0,
+                width: crowded ? 130 : undefined,
+                overflow: 'truncate',
+                fontSize: labelSize,
                 color: ink,
               },
               axisLine: { lineStyle: { color: ink, opacity: 0.3 } },
@@ -99,7 +105,7 @@ export function draw(
               type: 'value',
               axisLabel: { formatter: (value: number) => number(value, lang), color: ink },
               splitLine: { lineStyle: { color: ink, opacity: 0.09 } },
-              min: 0,
+              min: ({ min }: { min: number }) => Math.min(min, 0),
               max: chart.maximum,
               minInterval: chart.maximum === 7 ? 1 : undefined,
             },

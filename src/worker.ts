@@ -3,13 +3,10 @@ import { publicJson, type PublicRoutes } from '../contracts/model.ts'
 import { cmsVersion, protocolRevision } from '../contracts/mcp.ts'
 import type { Database } from './database.ts'
 import { configSchema } from '../contracts/access.ts'
-import { login } from './login.ts'
-import { liveAPI } from './live.ts'
-import { handleMcp } from './mcp-http.ts'
-import { serveImage, uploadImage } from './media.ts'
+import type { MediaBucket } from './media.ts'
 import { Store } from './store.ts'
 
-type Env = LanguageConfig & { DB: Database; INKD_ACCESS: string; MEDIA?: R2Bucket }
+type Env = LanguageConfig & { DB: Database; INKD_ACCESS: string; MEDIA?: MediaBucket }
 const responder =
   (languages: Languages) =>
   (data: unknown, status = 200) =>
@@ -169,7 +166,10 @@ export default {
     if (route) {
       const [, project, resource, slug, events] = route
       const store = publicStore(env.DB, project, languages)
-      if (resource === 'streams') return liveAPI(request, store, slug, Boolean(events))
+      if (resource === 'streams') {
+        const { liveAPI } = await import('./live.ts')
+        return liveAPI(request, store, slug, Boolean(events))
+      }
       if (events || (!slug && resource === 'identity')) return json({ error: 'Not found' }, 404)
       if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } })
       if (resource === 'routes')
@@ -184,13 +184,22 @@ export default {
         : { brand: { en: 'inkd' } }
       return json({ brand, mark, design, accent, paper, ink })
     }
-    if (url.pathname.startsWith('/media/')) return serveImage(request, url.pathname, env.MEDIA)
+    if (url.pathname.startsWith('/media/')) {
+      const { serveImage } = await import('./media.ts')
+      return serveImage(request, url.pathname, env.MEDIA)
+    }
     if (!['/mcp', '/media', '/admin'].includes(url.pathname) && !url.pathname.startsWith('/admin/'))
       return json({ error: 'Not found' }, 404)
     const cfg = configSchema.parse(JSON.parse(env.INKD_ACCESS))
-    if (url.pathname === '/media') return uploadImage(request, env.DB, cfg, env.MEDIA)
-    return url.pathname === '/mcp'
-      ? handleMcp(request, env.DB, cfg, languages)
-      : login(request, env.DB, cfg, languages)
+    if (url.pathname === '/media') {
+      const { uploadImage } = await import('./media.ts')
+      return uploadImage(request, env.DB, cfg, env.MEDIA)
+    }
+    if (url.pathname === '/mcp') {
+      const { handleMcp } = await import('./mcp-http.ts')
+      return handleMcp(request, env.DB, cfg, languages)
+    }
+    const { login } = await import('./login.ts')
+    return login(request, env.DB, cfg)
   },
 }

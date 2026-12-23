@@ -336,8 +336,11 @@
   font-size: 0.52em;
   margin-top: 3px;
 }
+.edition:not(.immersive) .hero .intro {
+  container-type: inline-size;
+}
 .edition:not(.immersive) .hero h1 {
-  font-size: clamp(48px, 6.4vw, 96px);
+  font-size: clamp(2rem, 200cqi / var(--word, 1), clamp(48px, 6.4vw, 96px));
   line-height: 1.08;
   letter-spacing: -0.065em;
   overflow-wrap: anywhere;
@@ -389,7 +392,7 @@ article blockquote {
 }
 @media (max-width: 769px) {
   .edition:not(.immersive) .hero h1 {
-    font-size: clamp(42px, 12vw, 74px);
+    font-size: clamp(2rem, 200cqi / var(--word, 1), clamp(42px, 12vw, 74px));
   }
   .hero .actions {
     display: flex;

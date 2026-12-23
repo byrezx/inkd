@@ -60,7 +60,10 @@ export function provision(path, production = false, refresh = false) {
   return raw
 }
 export function initialize(refresh = false) {
-  if (process.env.INKD_ACCESS) return
+  if (process.env.INKD_ACCESS) {
+    if (refresh) throw Error('Renew setup in the original access files, then update INKD_ACCESS and restart.')
+    return
+  }
   if (!existsSync(configFile) || refresh) provision(configFile, false, refresh)
 }
 export function credential() {

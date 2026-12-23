@@ -12,6 +12,15 @@ export function blockText(block: Block, lang: Lang) {
       return block.caption[lang]
     case 'heading':
       return block.label[lang]
+    case 'list':
+      return block.items.map((item) => item[lang]).join(' · ')
+    case 'code':
+      return block.code
+    case 'table':
+      return [block.caption, ...block.columns, ...block.rows.flat()]
+        .map((cell) => cell?.[lang])
+        .filter(Boolean)
+        .join(' · ')
     case 'sequence':
       return [
         block.label[lang],
@@ -242,10 +251,69 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
               onSelect={select}
             />
           )
+        const rich = (copy: string) => (
+          <Rich copy={copy} select={select} notes={showNotes ? post.notes : undefined} lang={readingLang} />
+        )
+        if (b.type === 'list') {
+          const List = b.ordered ? 'ol' : 'ul'
+          let count = 0
+          return (
+            <List className="proseList" id={anchor} key={i}>
+              {b.items.map((item, k) => {
+                const level = b.levels?.[k] ?? 0
+                return (
+                  <li
+                    dir={direction(item[readingLang])}
+                    key={k}
+                    aria-level={b.levels && level + 1}
+                    value={b.ordered && !level ? ++count : undefined}
+                    style={level ? { marginInlineStart: level * 1.4 + 'em', listStyleType: 'circle' } : undefined}
+                  >
+                    {rich(item[readingLang])}
+                  </li>
+                )
+              })}
+            </List>
+          )
+        }
+        if (b.type === 'code')
+          return (
+            <pre className="codeBlock" dir="ltr" id={anchor} key={i} tabIndex={0}>
+              <code data-language={b.language}>{b.code}</code>
+            </pre>
+          )
+        if (b.type === 'table')
+          return (
+            <div className="textTable" id={anchor} key={i} tabIndex={0}>
+              <table>
+                {b.caption && <caption>{b.caption[readingLang]}</caption>}
+                <thead>
+                  <tr>
+                    {b.columns.map((column, k) => (
+                      <th scope="col" dir={direction(column[readingLang])} key={k}>
+                        {rich(column[readingLang])}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {b.rows.map((row, r) => (
+                    <tr key={r}>
+                      {row.map((cell, k) => (
+                        <td dir={direction(cell[readingLang])} key={k}>
+                          {rich(cell[readingLang])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
         if (b.type === 'quote')
           return (
             <blockquote dir={direction(b.copy[readingLang])} id={anchor} key={i}>
-              {b.copy[readingLang]}
+              {rich(b.copy[readingLang])}
             </blockquote>
           )
         return (
@@ -255,12 +323,7 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
             key={i}
             data-focus={b.focus?.length ? b.focus.join(',') : undefined}
           >
-            <Rich
-              copy={b.copy[readingLang]}
-              select={select}
-              notes={showNotes ? post.notes : undefined}
-              lang={readingLang}
-            />
+            {rich(b.copy[readingLang])}
           </p>
         )
       })}

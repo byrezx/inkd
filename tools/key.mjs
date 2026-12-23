@@ -6,7 +6,7 @@ if (name === '--renew-setup') {
   initialize(true)
 } else {
   if (!name || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(name))
-    throw Error('Use npm run agent:key -- <key-label>')
+    throw Error('Use npx inkd key <key-label>')
   const dir = resolve(process.env.INKD_DATA || '.data', 'keys')
   mkdirSync(dir, { mode: 0o700, recursive: true })
   const file = resolve(dir, name + '.token')

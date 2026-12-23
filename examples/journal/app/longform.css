@@ -516,7 +516,8 @@
     serif;
   letter-spacing: -0.04em;
 }
-.immersive article > h2[data-heading]:first-of-type {
+.immersive article > .lede + h2[data-heading],
+.immersive article > h2[data-heading]:first-child {
   margin-top: 0;
 }
 .chapterNumber {

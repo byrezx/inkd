@@ -6,12 +6,15 @@
 
 - [Operator guide](README.md) — Cloudflare installation, passkeys, agent grants and backups.
 - [Agent guide](AGENTS.md) — Editorial roles, collaboration, revision checks and publication.
-- [Journal](examples/journal/README.md) — Optional website, feeds and Markdown.
+- [Journal](https://github.com/byrezx/inkd/blob/main/examples/journal/README.md) — Optional website, feeds and Markdown.
 
 ## Interfaces
 
 - Authenticated MCP uses Streamable HTTP at /mcp or the bundled stdio bridge.
 - Read inkd://workspace/AGENTS.md through MCP for the active publication's instructions.
+- `inkd_ingest` turns HTML, plain text, Markdown, CSV, TSV or JSON into a private draft and reports what it left out.
+- Preview conversions and template changes with `preview: true` on `inkd_ingest` and `inkd_style`.
+- Use `npx inkd add reader [folder]` to copy a standalone JavaScript reader, or import the typed reader from inkd or inkd/client. Other modules include inkd/engine, inkd/ingest, inkd/config, inkd/worker, inkd/cloudflare and inkd/contracts/*.
 - Authenticated image uploads use POST /media when the owner has configured storage.
 - Public HTTP reads use /v1/{project}/posts, /v1/{project}/routes and /v1/{project}/streams.
 

@@ -1,15 +1,7 @@
-import type { Languages } from '../contracts/languages.ts'
-import {
-  generateAuthenticationOptions,
-  generateRegistrationOptions,
-  verifyAuthenticationResponse,
-  verifyRegistrationResponse,
-} from '@simplewebauthn/server'
 import { z } from 'zod'
 import { hash, secret } from './access.ts'
 import type { AccessConfig } from '../contracts/access.ts'
 import type { Database } from './database.ts'
-import { loginPage } from './login-page.ts'
 
 const headers = {
   'Cache-Control': 'private, no-store',
@@ -76,18 +68,19 @@ async function validChallenge(
   const data = challengeData(cfg, operation, generation, challenge.subarray(0, 20))
   return crypto.subtle.verify('HMAC', await challengeKey(cfg), challenge.subarray(20), data)
 }
-export async function login(request: Request, db: Database, cfg: AccessConfig, languages: Languages) {
+export async function login(request: Request, db: Database, cfg: AccessConfig) {
   const { origin, project } = cfg
   const target = new URL(origin)
   const url = new URL(request.url)
   if (request.method === 'GET' && url.pathname === '/admin') {
     if (url.host !== target.host) return Response.redirect(origin + '/admin', 302)
+    const { loginPage } = await import('./login-page.ts')
     const nonce = secret('')
     const enrolled = !!(await db
       .prepare('SELECT 1 FROM access_owners WHERE project=?')
       .bind(project)
       .first())
-    return new Response(loginPage(enrolled, nonce, project, languages), {
+    return new Response(loginPage(enrolled, nonce, project, cfg.setupExpires), {
       headers: {
         ...headers,
         'Content-Type': 'text/html; charset=utf-8',
@@ -152,6 +145,12 @@ export async function login(request: Request, db: Database, cfg: AccessConfig, l
     const generation = owner?.generation ?? 0
     const rpID = target.hostname
     const signingIn = purpose === 'login' || replacing
+    const {
+      generateAuthenticationOptions,
+      generateRegistrationOptions,
+      verifyAuthenticationResponse,
+      verifyRegistrationResponse,
+    } = await import('@simplewebauthn/server')
     if (url.pathname === '/admin/start') {
       if (signingIn)
         return reply(

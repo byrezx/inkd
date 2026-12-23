@@ -4,7 +4,7 @@ import { credential } from './credentials.mjs'
 
 const [file, flag, ...extra] = process.argv.slice(2)
 if (!file || extra.length || (flag && flag !== '--owner'))
-  throw Error('Use npm run image -- <file.png|jpg|webp|avif> [--owner]')
+  throw Error('Use npx inkd image <file.png|jpg|webp|avif> [--owner]')
 const body = readFileSync(file)
 requireSecure(endpoint)
 const response = await fetch(new URL('/media', endpoint), {

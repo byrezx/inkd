@@ -1,5 +1,6 @@
 import type { Languages } from '../contracts/languages.ts'
 import type { Database } from './database.ts'
+import { Problem } from './problem.ts'
 import { type Kind, contracts, type EditorialState, type Transition } from '../contracts/model.ts'
 export type Agent = {
   project: string
@@ -18,7 +19,8 @@ type Version = {
   at: string
   actor: string
 }
-export class Problem extends Error {}
+export { Problem }
+export const maxRecordBytes = 800_000
 export const reservedPostIds = ['reports', 'AGENTS', 'live', 'about', 'index']
 type WriteRequest = { kind: Kind; id: string; base: number } & (
   | { action: 'save' | 'patch'; body: unknown }
@@ -137,7 +139,7 @@ export class Store {
       body = JSON.stringify(this.models[kind].parse(input.body))
     }
     if (!body) throw new Problem('Missing record body')
-    if (state === 'draft' && new TextEncoder().encode(body).length > 800000)
+    if (state === 'draft' && new TextEncoder().encode(body).length > maxRecordBytes)
       throw new Problem('Record exceeds 800 KB')
     // Check both sides of a slug claim within the write to serialize concurrent publications.
     if (kind === 'routes' && state !== 'archived') {

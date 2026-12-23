@@ -1,39 +1,17 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": [
-      "ES2023",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2023", "DOM"],
     "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "strict": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "noEmit": false,
-    "types": [
-      "node",
-      "@cloudflare/workers-types"
-    ],
-    "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
-    "outDir": "dist",
-    "rootDir": "."
+    "noEmit": true,
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true
   },
-  "include": [
-    "contracts/**/*.ts",
-    "src/**/*.ts",
-    "vite.config.ts",
-    "cloudflare.config.ts"
-  ],
-  "exclude": [
-    "**/.cloudflare",
-    "**/dist",
-    "**/node_modules",
-    ".vinext"
-  ]
+  "include": ["contracts", "src", "vite.config.ts", "cloudflare.config.ts"]
 }

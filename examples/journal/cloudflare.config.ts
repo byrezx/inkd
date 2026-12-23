@@ -1,4 +1,5 @@
 import { bindings, defineConfig, defineWorker } from 'cf/config'
+import { defaults } from './site.config.ts'
 
 export default defineConfig({
   worker: defineWorker({
@@ -20,13 +21,12 @@ export default defineConfig({
       ],
     },
     env: {
-      INKD_LANGUAGE: bindings.text(process.env.INKD_LANGUAGE ?? 'en'),
-      INKD_SECONDARY_LANGUAGE: bindings.text(process.env.INKD_SECONDARY_LANGUAGE ?? ''),
-
-      INKD_PROJECT: bindings.text(process.env.INKD_PROJECT ?? 'journal'),
+      INKD_LANGUAGE: bindings.text(process.env.INKD_LANGUAGE ?? defaults.language),
+      INKD_SECONDARY_LANGUAGE: bindings.text(process.env.INKD_SECONDARY_LANGUAGE ?? defaults.secondaryLanguage),
+      INKD_PROJECT: bindings.text(process.env.INKD_PROJECT ?? defaults.project),
       INKD_PUBLIC_URL: bindings.text(process.env.INKD_PUBLIC_URL ?? ''),
       ASSETS: bindings.assets(),
-      INKD_ORIGIN: bindings.text(process.env.INKD_ORIGIN ?? 'http://127.0.0.1:8791'),
+      INKD_ORIGIN: bindings.text(process.env.INKD_ORIGIN ?? defaults.origin),
     },
   }),
 })
