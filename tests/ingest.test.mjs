@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ingest } from 'inkd/ingest'
+import { ingest } from 'inkd-cms/ingest'
 
 test('keeps tutorial examples and expands grouped columns and rows', () => {
   const result = ingest(`<main><h1>Production</h1><aside><table>

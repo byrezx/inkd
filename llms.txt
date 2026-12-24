@@ -14,7 +14,7 @@
 - Read inkd://workspace/AGENTS.md through MCP for the active publication's instructions.
 - `inkd_ingest` turns HTML, plain text, Markdown, CSV, TSV or JSON into a private draft and reports what it left out.
 - Preview conversions and template changes with `preview: true` on `inkd_ingest` and `inkd_style`.
-- Use `npx inkd add reader [folder]` to copy a standalone JavaScript reader, or import the typed reader from inkd or inkd/client. Other modules include inkd/engine, inkd/ingest, inkd/config, inkd/worker, inkd/cloudflare and inkd/contracts/*.
+- Use `npx inkd add reader [folder]` to copy a standalone JavaScript reader, or import the typed reader from inkd-cms or inkd-cms/client. Other modules include inkd-cms/engine, inkd-cms/ingest, inkd-cms/config, inkd-cms/worker, inkd-cms/cloudflare and inkd-cms/contracts/*.
 - Review a private revision with inkd_diff, inkd_validate, inkd_preview and inkd_comments. Use inkd_comment for notes and inkd_request_changes to return a review to draft.
 - A publisher can propose a time for an approved post with inkd_schedule. Only an explicit owner confirmation authorizes scheduled publication. Inspect inkd_schedules and use inkd_unschedule to cancel.
 - Authenticated image uploads use POST /media when the owner has configured storage.

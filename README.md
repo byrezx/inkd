@@ -10,7 +10,23 @@ Install Inkd with npm. Your project holds a config file and your content, and In
 
 ## Quick start
 
-You need Node.js 24.13 or newer and a browser that supports passkeys. To get started without a registry login, download the [latest release](https://github.com/byrezx/inkd/releases/latest) and check its SHA-256 checksum. Keep the archive with the project for future installs.
+You need Node.js 24.13 or newer and a browser that supports passkeys. The npm package is `inkd-cms`. Its command is `inkd`.
+
+```sh
+npx inkd-cms@latest init my-publication
+cd my-publication
+npm install
+npm run dev
+```
+
+New projects pin the version you used to create them. For an existing app, run `npm install --save-exact inkd-cms`, then `npx inkd init` and `npx inkd dev` from the app's root.
+
+If your project uses a release archive through v1.1.1 with a dependency named `inkd`, remove that dependency before installing `inkd-cms`. Update imports such as `inkd/config` to `inkd-cms/config` in your configuration and application code. Keep your existing config filenames and data. GitHub Packages users can continue using `@byrezx/inkd`.
+
+<details>
+<summary>Install a release archive directly</summary>
+
+Download the [latest release](https://github.com/byrezx/inkd/releases/latest) and check its SHA-256 checksum. Keep the archive with the project for future installs.
 
 ```sh
 mkdir my-publication
@@ -24,6 +40,8 @@ npx --no-install inkd dev
 ```
 
 For an existing app, skip the first two commands and run the rest in the app's root. Run the app and CMS in separate terminals.
+
+</details>
 
 <details>
 <summary>Install from GitHub Packages</summary>
@@ -42,7 +60,7 @@ npm run dev
 For an existing app, sign in as above, run `npm install --save-exact @byrezx/inkd`, then `npx inkd init` and `npx inkd dev`.
 <!-- github-packages-end -->
 
-With this installation, use `@byrezx/inkd` in place of `inkd` in package imports below, for example `@byrezx/inkd/config`. The CLI command remains `inkd`.
+With this installation, use `@byrezx/inkd` in place of `inkd-cms` in package imports below, for example `@byrezx/inkd/config`. The CLI command remains `inkd`.
 
 </details>
 
@@ -128,7 +146,7 @@ Run `npx inkd doctor` from the project directory with the CMS running. It checks
 `inkd.config.ts` holds the settings. In existing projects without `"type": "module"`, `init` creates `inkd.config.mts` so Node can load it without changing your app. Environment variables override these settings.
 
 ```ts
-import { defineConfig } from 'inkd/config'
+import { defineConfig } from 'inkd-cms/config'
 
 export default defineConfig({
   project: 'journal',
@@ -165,7 +183,7 @@ Check the report and compare the converted blocks with the original. Omit `--pre
 For conversion alone, import the parser. It runs without a server, database or credential.
 
 ```ts
-import { ingest } from 'inkd/ingest'
+import { ingest } from 'inkd-cms/ingest'
 
 const { blocks, report } = ingest('Station,Count\nEast,12\nWest,19')
 ```
@@ -196,10 +214,10 @@ npx inkd add reader ../website/src
 
 Import `createReader` from `./inkd-reader.mjs` in that folder. The copy stays at the version you generated. To update it, generate a fresh copy in another folder and review the changes.
 
-For TypeScript declarations and package updates, install `inkd` and import from `inkd` or `inkd/client`. npm installs the full CMS dependencies, but importing the reader loads just the public client. This example uses Next.js revalidation.
+For TypeScript declarations and package updates, install `inkd-cms` and import from `inkd-cms` or `inkd-cms/client`. npm installs the full CMS dependencies, but importing the reader loads just the public client. This example uses Next.js revalidation.
 
 ```ts
-import { createReader } from 'inkd'
+import { createReader } from 'inkd-cms'
 
 const inkd = createReader({
   origin: process.env.INKD_ORIGIN!,
@@ -214,10 +232,10 @@ const heading = title?.en ?? title?.fa
 
 Only configured languages appear in localized fields. A single-language publication returns one key, either `en` or `fa`. A bilingual publication supplies both keys and falls back to the primary text for missing translations.
 
-`inkd/contracts/model` exports the content types. To run the CMS inside your own Node server, use the engine. It takes a standard `Request` and returns a `Response`. The engine loads passkey verification, MCP handling and source conversion on demand.
+`inkd-cms/contracts/model` exports the content types. To run the CMS inside your own Node server, use the engine. It takes a standard `Request` and returns a `Response`. The engine loads passkey verification, MCP handling and source conversion on demand.
 
 ```ts
-import { createEngine } from 'inkd/engine'
+import { createEngine } from 'inkd-cms/engine'
 
 const engine = createEngine({ data: '.data', access: process.env.INKD_ACCESS! })
 const response = await engine.fetch(request)
@@ -423,7 +441,7 @@ Import previews changes by default. To restore elsewhere, set `INKD_ENDPOINT` to
 
 ## Production operations
 
-- **Updates** — Keep the same config and secret file, back up D1, install the new version of `inkd`, then run `npx inkd migrate` and `npx inkd deploy`. Keep the existing database and keys.
+- **Updates** — Keep the same config and secret file, back up D1, install the new version of `inkd-cms`, then run `npx inkd migrate` and `npx inkd deploy`. Keep the existing database and keys.
 - **Automated deployment** — [Create a scoped Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) for the target account. Use [Workers Scripts and D1 write permissions, plus R2 if you store images,](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) for deployment and migrations. Inject `CLOUDFLARE_API_TOKEN` from a CI secret store and set `CLOUDFLARE_ACCOUNT_ID`. Mount `worker.json` privately with mode `600` and point `INKD_SECRETS_FILE` to it. Editorial agents never need Cloudflare credentials.
 - **Self-hosting** — `npx inkd start` runs the CMS with SQLite at `http://localhost:8791`. The [Dockerfile](https://github.com/byrezx/inkd/blob/main/Dockerfile) packages the CMS alone. Image uploads need R2 and are only available on Cloudflare. Persist `/data`, set `INKD_ADMIN_ORIGIN` before the first start, and terminate HTTPS at your reverse proxy.
 

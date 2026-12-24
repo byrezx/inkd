@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { createEngine } from 'inkd/engine'
+import { createEngine } from 'inkd-cms/engine'
 import { connectHttp } from '../tools/client.mjs'
 
 export async function newsroom(t, options = {}) {

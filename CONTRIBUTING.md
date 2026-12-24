@@ -43,7 +43,7 @@ npm publish --dry-run --access public ./inkd.tgz
 npm publish --access public ./inkd.tgz
 ```
 
-Check `npm view inkd version dist.integrity` against the release, then test `npx inkd@latest init my-publication` and `npm install` in a fresh project. New projects require their exact CLI version on npm. The optional Journal download uses the corresponding GitHub tag.
+Check `npm view inkd-cms version dist.integrity` against the release, then test `npx inkd-cms@latest init my-publication` and `npm install` in a fresh project. New projects require their exact CLI version on npm. The optional Journal download uses the corresponding GitHub tag.
 
 ## Publish an existing release to GitHub Packages
 

@@ -56,7 +56,7 @@ if (command === 'init' && !extra.length) {
     private: true,
     type: 'module',
     scripts: { dev: 'inkd dev', start: 'inkd start', deploy: 'inkd deploy' },
-    dependencies: { inkd: release },
+    dependencies: { [manifest.name]: release },
     engines: manifest.engines,
   })
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
@@ -64,7 +64,7 @@ if (command === 'init' && !extra.length) {
   const config = findConfig(dir) ?? join(dir, pkg.type === 'module' ? 'inkd.config.ts' : 'inkd.config.mts')
   write(
     config,
-    `import { defineConfig } from 'inkd/config'
+    `import { defineConfig } from '${manifest.name}/config'
 
 export default defineConfig({
   project: 'journal',
@@ -86,7 +86,7 @@ export default defineConfig({
     readFileSync(join(root, 'AGENTS.md'), 'utf8')
       .replaceAll('npm run image -- ', 'npx inkd image ')
       .replaceAll('npm run ingest -- ', 'npx inkd ingest ')
-      .replace('[operator guide](README.md)', '[operator guide](node_modules/inkd/README.md)'),
+      .replace('[operator guide](README.md)', `[operator guide](node_modules/${manifest.name}/README.md)`),
   )
   write(join(dir, '.mcp.json'), {
     mcpServers: {
@@ -98,8 +98,8 @@ export default defineConfig({
   })
   if (created.length) console.log('Created', created.length, 'files in', dir)
   const install =
-    existing && !pkg.dependencies?.inkd && !pkg.devDependencies?.inkd
-      ? 'npm install --save-exact ' + (process.env.INKD_PACKAGE || 'inkd@' + manifest.version)
+    existing && !pkg.dependencies?.[manifest.name] && !pkg.devDependencies?.[manifest.name]
+      ? 'npm install --save-exact ' + (process.env.INKD_PACKAGE || manifest.name + '@' + manifest.version)
       : 'npm install'
   console.log(
     '\nNext steps\n' + (target ? '  cd ' + target + '\n' : '') + '  ' + install + '\n  npx inkd dev',
@@ -154,16 +154,23 @@ export default defineConfig({
   console.log('\nNext steps\n  cd ' + (extra[0] ?? 'site') + '\n  npm install\n  npm run dev')
 } else if (command === 'add' && target === 'cloudflare' && !extra.length) {
   const config = findConfig('.') ?? 'inkd.config.ts'
+  const esm = existsSync('package.json') && JSON.parse(readFileSync('package.json', 'utf8')).type === 'module'
+  // cf loads this exact .ts filename in the host's module mode. Vite's plugin needs ESM.
   write(
     'cloudflare.config.ts',
-    `import { cloudflare } from 'inkd/cloudflare'
+    esm ? `import { cloudflare } from '${manifest.name}/cloudflare'
 import config from './${config}'
 
 export default cloudflare(config)
+` : `const { cloudflare } = require('${manifest.name}/cloudflare')
+const config = require('./${config}')
+
+module.exports = cloudflare(config.default ?? config)
 `,
   )
+  const vite = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(ext => 'vite.config.' + ext).find(existsSync)
   write(
-    'vite.config.ts',
+    vite ?? (esm ? 'vite.config.ts' : 'vite.config.mts'),
     `import { cloudflare } from '@cloudflare/vite-plugin'
 import { defineConfig } from 'vite'
 

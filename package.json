@@ -1,5 +1,5 @@
 {
-  "name": "inkd",
+  "name": "inkd-cms",
   "version": "1.1.1",
   "description": "The agent-native CMS. Install it, run it, and publish through MCP.",
   "type": "module",
