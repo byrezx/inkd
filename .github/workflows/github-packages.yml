@@ -1,0 +1,126 @@
+name: Publish to GitHub Packages
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: github-packages
+
+jobs:
+  prepare:
+    if: github.repository == 'byrezx/inkd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      checksum: ${{ steps.build.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download and verify the latest GitHub release
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'inkd.tgz*'
+          sha256sum --check inkd.tgz.sha256
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Scope the archive and test a clean installation
+        id: build
+        working-directory: ${{ runner.temp }}
+        run: |
+          tar -xzf inkd.tgz
+          node "$GITHUB_WORKSPACE/scripts/github-package.mjs" "$TAG"
+          diff <(tar -tzf inkd.tgz | sort) <(tar -tzf github.tgz | sort)
+          mkdir consumer
+          npm install --prefix consumer --ignore-scripts --no-audit --no-fund ./github.tgz
+          cli=consumer/node_modules/.bin/inkd
+          test "$("$cli" --version)" = "${TAG#v}"
+          "$cli" init starter
+          test "$(node -p "require('./starter/package.json').dependencies['@byrezx/inkd']")" = "${TAG#v}"
+          INKD_PACKAGE="file:$PWD/github.tgz" "$cli" init project
+          cd project
+          npm install --ignore-scripts --no-audit --no-fund
+          npx --no-install inkd add site
+          npx --no-install inkd add cloudflare
+          grep -Fq "'@byrezx/inkd/cloudflare'" cloudflare.config.ts
+          node --input-type=module -e "import { createReader } from '@byrezx/inkd'; import './inkd.config.ts'"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "checksum=$(sha256sum ../github.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: github-package
+          path: ${{ runner.temp }}/github.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-package
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@byrezx'
+      - name: Publish the tested archive only to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+        run: |
+          echo "$CHECKSUM  github.tgz" | sha256sum --check
+          npm publish --registry=https://npm.pkg.github.com --ignore-scripts --access public ./github.tgz
+
+  verify:
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: read
+      contents: read
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://npm.pkg.github.com
+          scope: '@byrezx'
+      - name: Install from GitHub Packages with read-only access
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHECKSUM: ${{ needs.prepare.outputs.checksum }}
+        run: |
+          for delay in 0 5 15 30; do
+            sleep "$delay"
+            npm pack --ignore-scripts "@byrezx/inkd@$VERSION" && break
+          done
+          echo "$CHECKSUM  byrezx-inkd-$VERSION.tgz" | sha256sum --check
+          npm install --ignore-scripts --no-audit --no-fund "@byrezx/inkd@$VERSION"
+      - name: Verify the installed CLI and new project
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          test "$(node_modules/.bin/inkd --version)" = "$VERSION"
+          npx --no-install @byrezx/inkd init news
+          test "$(node -p "require('./news/package.json').dependencies['@byrezx/inkd']")" = "$VERSION"
+      - name: Show the package URL and visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api users/byrezx/packages/npm/inkd --jq '[.html_url, .visibility, .repository.full_name]'
