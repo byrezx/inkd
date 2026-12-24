@@ -281,6 +281,12 @@ With an agent key in `INKD_TOKEN_FILE`, run `npx inkd diff post my-story` to com
 
 The private `inkd_diff` tool returns field paths and before and after values. Arrays are compared by position. Follow `next` as `offset` with the same version numbers for subsequent pages of 25 changes. Read truncated fields with `inkd_read`. Treat the comparison as private content.
 
+## Give editorial feedback
+
+Use `inkd_comment` with `{"kind":"post","id":"my-story","base":2,"path":["deck","en"],"note":"Name the source here."}`. The path is optional. Comments leave the revision unchanged. A publisher can pass the same fields to `inkd_request_changes` to return a submitted or approved revision to draft. The reason stays attached to the reviewed version. The new draft preserves the previous public edition.
+
+Read `inkd_comments` with the kind and ID, optionally filtering by version. Pass the last sequence number as `before` for older pages. Private feedback lives in the database and is excluded from content exports. Back up SQLite or D1 to retain the discussion.
+
 ## Write and review a story
 
 With the Journal template published, try the writer's commands. Copy [letter.json](examples/letter.json) and [letter.en.md](examples/letter.en.md) into your project first, and set `INKD_TOKEN_FILE` to the writer's key.

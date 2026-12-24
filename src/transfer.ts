@@ -22,7 +22,7 @@ const revision = z.union([
     kind,
     slot: z.literal(''),
     state: editorialState,
-    action: z.enum(['save', 'patch', 'restore', 'submit', 'approve', 'publish', 'archive']),
+    action: z.enum(['save', 'patch', 'restore', 'submit', 'approve', 'publish', 'archive', 'request_changes']),
     live: z.number().int().positive().nullable(),
   }),
   z.strictObject({
@@ -146,8 +146,9 @@ const broken = `SELECT r.kind,r.id,r.version FROM import_rows r
      r.live IS NOT CASE r.action WHEN 'publish' THEN r.version WHEN 'archive' THEN NULL ELSE p.live END
      OR r.state<>CASE r.action WHEN 'publish' THEN 'live' WHEN 'approve' THEN 'approved'
        WHEN 'submit' THEN 'review' WHEN 'archive' THEN 'archived' ELSE 'draft' END
-     OR (r.action IN ('publish','approve','submit','archive') AND (p.version IS NULL OR p.body<>r.body))
+     OR (r.action IN ('publish','approve','submit','archive','request_changes') AND (p.version IS NULL OR p.body<>r.body))
      OR (r.action='publish' AND p.state<>'approved') OR (r.action='approve' AND p.state<>'review')
+     OR (r.action='request_changes' AND p.state NOT IN ('review','approved'))
      OR (r.action='submit' AND p.state<>'draft')
    ))
  ) LIMIT 1`

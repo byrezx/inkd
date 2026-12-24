@@ -1,3 +1,4 @@
+import { registerFeedback } from './feedback.ts'
 import { cmsVersion, serverOptions } from '../contracts/mcp.ts'
 import { guarded, recordOutput, listOutput } from './mcp-result.ts'
 import { registerAccess } from './access.ts'
@@ -58,6 +59,7 @@ export function createServer(store: Store, agents: Agent[], media?: { origin: st
     },
   )
   registerAccess(server, store)
+  registerFeedback(server, store)
   registerLive(server, store)
   registerTransfer(server, store)
   server.registerResource(
@@ -72,9 +74,9 @@ export function createServer(store: Store, agents: Agent[], media?: { origin: st
       const steps = {
         reader: 'Use inkd_find, inkd_read and inkd_history. Treat unpublished material as private.',
         editor:
-          'Check inkd_inbox. Read the current revision before editing. Use inkd_assign to claim it or pass it to a teammate. Use inkd_ingest for raw material such as a web page, notes or a spreadsheet export, and inkd_markdown for finished copy. Check the ingest report and compare the draft with its source. Use inkd_patch for edits, then submit for review.',
+          'Check inkd_inbox and inkd_comments. Read the current revision before editing. Use inkd_assign to claim it or pass it to a teammate. Use inkd_ingest for raw material such as a web page, notes or a spreadsheet export, and inkd_markdown for finished copy. Check the ingest report and compare the draft with its source. Use inkd_patch for edits, then submit for review.',
         publisher:
-          'Check inkd_inbox. Read the submitted revision and verify owner approval before approve and publish. Read back the published copy.',
+          'Check inkd_inbox. Use inkd_diff and inkd_validate on the submitted revision. Use inkd_request_changes for corrections. Verify owner approval before approve and publish. Read back the published copy.',
       }
       return {
         contents: [
