@@ -265,6 +265,14 @@ npx inkd owner grant writer editor 60 REPLACE_WITH_64_HEX_FINGERPRINT --remote
 
 Grants last 1–1,440 minutes. For remote MCP, configure Streamable HTTP at your address followed by `/mcp`, and supply the token as a Bearer credential through your client's secret store. For stdio, use `npx inkd mcp` as in the generated `.mcp.json`. Both transports require MCP `2026-07-28`. The server enforces the role on every request.
 
+## Preview a private post
+
+Run your trusted local Journal site from version 1.1.0 or newer. From the CMS project, with `INKD_TOKEN_FILE` set, run `npx inkd preview my-story 2`. Replace the slug and revision with the ones you want to read. Add `--owner` to use the hidden owner prompt instead, or `--remote` for content from the configured Worker.
+
+Open the private link on the same computer within five minutes. The terminal serves only that revision, once. It closes after delivery. Journal removes the handoff code from the address bar and renders the post in the usual reader with a preview badge. To reload, run the command again. Keep the link private. External images still load from their source.
+
+The default reader is `http://localhost:5173`. Set `INKD_PREVIEW_SITE` to your local Journal origin if it differs. Set `INKD_PREVIEW_LANGUAGE` to a configured language to check a translation. Never point this at an untrusted local app. A custom authenticated client can call `inkd_preview` with `id` and `version` to receive the private edition and published design directly. No agent key goes to Journal.
+
 ## Check a draft before review
 
 Call `inkd_validate` with the record kind, ID and exact version. For example, run this in a project with the bundled Journal images and `INKD_TOKEN_FILE` set.

@@ -116,6 +116,8 @@ try {
   assert.ok(!JSON.parse(read('site/package.json')).dependencies.inkd)
   assert.ok(existsSync(join(dir, 'site/contracts/languages.js')))
   assert.ok(existsSync(join(dir, 'site/contracts/model.d.ts')))
+  assert.ok(existsSync(join(dir, 'site/contracts/model.js')))
+  assert.match(read('site/components/Preview.tsx'), /import\('\.\.\/contracts\/model'\)/)
   assert.ok(existsSync(join(dir, 'site/public/ridge.webp')))
   assert.ok(!existsSync(join(dir, 'site/node_modules')))
   cli('add', 'cloudflare')

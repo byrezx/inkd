@@ -135,7 +135,7 @@ export default defineConfig({
   )
   // Journal uses the publication types and language settings, never the server.
   mkdirSync(join(dir, 'contracts'))
-  for (const name of ['languages.js', 'languages.d.ts', 'model.d.ts', 'live.d.ts'])
+  for (const name of ['languages.js', 'languages.d.ts', 'model.js', 'model.d.ts', 'live.d.ts'])
     write(join(dir, 'contracts', name), readFileSync(join(root, 'dist/contracts', name), 'utf8'))
   for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !/\.(ts|tsx|json)$/.test(entry.name)) continue

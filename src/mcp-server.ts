@@ -1,3 +1,4 @@
+import { readPost } from './edition.ts'
 import { registerFeedback } from './feedback.ts'
 import { cmsVersion, serverOptions } from '../contracts/mcp.ts'
 import { guarded, recordOutput, listOutput } from './mcp-result.ts'
@@ -159,6 +160,22 @@ export function createServer(store: Store, agents: Agent[], media?: { origin: st
       const row = await store.get(kind, id, version)
       if (!row) throw new Problem('Not found')
       return { ...row, body: at(JSON.parse(row.body), path || []) }
+    }),
+  )
+  const preview = z.strictObject({ id, version: rev })
+  server.registerTool(
+    'inkd_preview',
+    {
+      description: 'Resolve an exact private post version with the published template, site routes and dataset. Keep the snapshot private.',
+      inputSchema: preview,
+      outputSchema: recordOutput,
+      annotations: read,
+    },
+    guarded(async ({ id, version }: z.infer<typeof preview>) => {
+      if (!store.can('post')) throw new Problem('Unauthorized')
+      const result = await readPost(store, id, false, version)
+      if (!result.ok) throw new Problem(result.status === 404 ? 'Revision not found' : 'Incomplete edition')
+      return result.json()
     }),
   )
   server.registerTool(

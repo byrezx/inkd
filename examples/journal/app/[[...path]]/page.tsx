@@ -5,6 +5,7 @@ import type { LiveEdition, StreamHead, Identity } from '../../../../contracts/li
 import { readRoutes, type Edition, type Listing } from '../../reader'
 import { liveCover } from '../../components/LiveArt'
 import { LiveBlog, LiveIndex } from '../../components/LiveBlog'
+import { Preview } from '../../components/Preview'
 import { Reader } from '../../components/Reader'
 
 export const dynamic = 'force-dynamic'
@@ -113,6 +114,14 @@ const resolvePage = cache(async (lang: 'en' | 'fa', slug?: string, stream?: stri
   }
 })
 
+async function previewLanguage({ params }: Props) {
+  const { path = [] } = await params
+  const [lang] = path
+  if (path.length === 3 && path[1] === '_' && path[2] === 'preview' &&
+      (lang === 'en' || lang === 'fa') && settings().languages.includes(lang)) return lang
+  return undefined
+}
+
 async function route({ params }: Props) {
   const { path = [] } = await params
   const [lang = settings().language, slug, stream] = path
@@ -127,6 +136,8 @@ async function route({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
+  if (await previewLanguage(props))
+    return { title: 'Private preview', icons: { icon: '/icon.svg' }, robots: { index: false, follow: false } }
   const { lang, page } = await route(props)
   const { publicURL: base, language, secondary } = settings()
   const url = (locale: string) => new URL('/' + locale + page.path, base).href
@@ -161,5 +172,7 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function Page(props: Props) {
+  const lang = await previewLanguage(props)
+  if (lang) return <Preview lang={lang} />
   return (await route(props)).page.content
 }
