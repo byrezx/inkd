@@ -205,6 +205,9 @@ try {
     changes: [{ op: 'replace', path: ['deck', 'en'], value: 'A new introduction.' }],
   }
   assert.equal((await call('patch', edit)).version, 2)
+  const comparison = await call('diff', { ...key, from: 1, to: 2 })
+  assert.deepEqual(comparison.changes[0].path, ['deck', 'en'])
+  assert.match(cli('diff', key.kind, key.id), /\+ "A new introduction\."/)
   await assert.rejects(call('patch', edit), /Version conflict/)
   assert.equal((await call('read', key)).body.deck.en, 'A new introduction.')
   assert.equal((await call('transition', { ...key, base: 2, action: 'submit' })).state, 'review')

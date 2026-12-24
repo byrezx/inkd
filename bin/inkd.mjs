@@ -11,6 +11,7 @@ const commands = {
   start: ['start', 'Run the CMS on this computer or your own server'],
   owner: ['owner', 'Manage agent access: list, grant, update, rotate, revoke, audit'],
   key: ['key', 'Create a private agent key and print its fingerprint'],
+  diff: ['diff', 'Compare two revisions of a record'],
   doctor: ['doctor', 'Diagnose configuration, database, server and MCP access'],
   check: ['mcp-check', 'Check an agent connection'],
   mcp: ['stdio', 'MCP server for agents, over stdio'],

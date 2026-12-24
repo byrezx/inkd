@@ -265,6 +265,12 @@ npx inkd owner grant writer editor 60 REPLACE_WITH_64_HEX_FINGERPRINT --remote
 
 Grants last 1–1,440 minutes. For remote MCP, configure Streamable HTTP at your address followed by `/mcp`, and supply the token as a Bearer credential through your client's secret store. For stdio, use `npx inkd mcp` as in the generated `.mcp.json`. Both transports require MCP `2026-07-28`. The server enforces the role on every request.
 
+## Compare revisions
+
+With an agent key in `INKD_TOKEN_FILE`, run `npx inkd diff post my-story` to compare the current draft with the live edition. Supply two version numbers to compare a specific pair, for example `npx inkd diff post my-story 2 5`. With no separate live edition, the default base is the previous revision or an empty record.
+
+The private `inkd_diff` tool returns field paths and before and after values. Arrays are compared by position. Follow `next` as `offset` with the same version numbers for subsequent pages of 25 changes. Read truncated fields with `inkd_read`. Treat the comparison as private content.
+
 ## Write and review a story
 
 With the Journal template published, try the writer's commands. Copy [letter.json](examples/letter.json) and [letter.en.md](examples/letter.en.md) into your project first, and set `INKD_TOKEN_FILE` to the writer's key.
