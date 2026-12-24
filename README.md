@@ -93,6 +93,10 @@ The command downloads Journal from the matching GitHub tag. For a source build, 
 
 Add `--remote` to send a command to the Cloudflare address in your config. Run `npx inkd help` for the full list.
 
+### Diagnose an installation
+
+Run `npx inkd doctor` from the project directory with the CMS running. It checks the configuration, owner origin, local SQLite integrity, migrations and server protocol. Set `INKD_TOKEN_FILE` to include an authenticated check of the project and languages. Use `--remote` to skip local files and check your Worker. A failed check returns a nonzero exit status. Diagnostics never print tokens or apply migrations.
+
 ### Configuration
 
 `inkd.config.ts` holds the settings. In existing projects without `"type": "module"`, `init` creates `inkd.config.mts` so Node can load it without changing your app. Environment variables override these settings.

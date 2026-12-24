@@ -75,6 +75,9 @@ try {
     resolve('node_modules/typescript/bin/tsc'),
     '--strict', '--noEmit', '--module', 'NodeNext', '--target', 'ES2023', 'consumer.ts',
   ])
+  assert.throws(() => run(process.execPath, ['node_modules/inkd/bin/inkd.mjs', 'doctor'],
+    dir, { stdio: 'pipe' }), (error) => error.stderr.includes('FAIL database'))
+  assert.ok(!existsSync(join(dir, '.data')))
   const config = read('inkd.config.ts')
   const manifest = read('package.json')
   cli('init')
@@ -135,6 +138,7 @@ try {
   assert.equal(health.version, pack.version)
   assert.deepEqual(health.languages, ['en', 'fa'])
   assert.equal((await fetch(origin + '/mcp', { method: 'POST' })).status, 401)
+  assert.match(cli('doctor'), /OK SQLite and migrations[\s\S]*SKIP authenticated MCP/)
   cli('key', 'writer')
   // Seed an isolated SQLite fixture. The CLI and the MCP client use normal authentication.
   const db = new DatabaseSync(join(dir, '.data/inkd.sqlite'))
@@ -156,6 +160,9 @@ try {
   const mcp = JSON.parse(read('.mcp.json')).mcpServers.inkd
   env.INKD_TOKEN_FILE = mcp.env.INKD_TOKEN_FILE
   assert.match(cli('check'), /Connected with MCP/)
+  const diagnosis = cli('doctor')
+  assert.match(diagnosis, /OK authenticated MCP/)
+  assert.doesNotMatch(diagnosis, /inkd_(agent|owner|recover|setup)_/)
   await client.connect(
     new StdioClientTransport({ ...mcp, cwd: dir, env: { PATH: env.PATH, HOME: env.HOME, ...mcp.env } }),
   )
