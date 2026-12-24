@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "ignore-pull-request-overrides": true,
+  "pull-request-header": "Merging this PR authorizes a GitHub release and version tag once CI passes. npm publishing is disabled.",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "initial-version": "1.0.1",
+      "include-component-in-tag": false,
+      "include-v-in-tag": true,
+      "extra-files": [
+        "contracts/mcp.ts",
+        "examples/journal/package.json",
+        "examples/journal/package-lock.json",
+        {
+          "type": "json",
+          "path": "examples/journal/package-lock.json",
+          "jsonpath": "$.packages[''].version"
+        }
+      ]
+    }
+  }
+}

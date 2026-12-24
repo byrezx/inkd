@@ -8,7 +8,21 @@ import test from 'node:test'
 import { Script } from 'node:vm'
 import { createReader } from 'inkd'
 import { settings } from 'inkd/config'
+import { cmsVersion } from '../dist/contracts/mcp.js'
 import { loadSite } from '../tools/site.mjs'
+
+test('Inkd, MCP and Journal agree on the version used for release tags', () => {
+  const read = (file) => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'))
+  const manifest = read('.release-please-manifest.json')
+  const initial = read('release-please-config.json').packages['.']['initial-version']
+  assert.equal(cmsVersion, manifest['.'] ?? initial)
+  for (const prefix of ['', 'examples/journal/']) {
+    assert.equal(read(prefix + 'package.json').version, cmsVersion)
+    const lock = read(prefix + 'package-lock.json')
+    assert.equal(lock.version, cmsVersion)
+    assert.equal(lock.packages[''].version, cmsVersion)
+  }
+})
 
 test('public reads, admin setup and MCP load only their own modules', async (t) => {
   const loaded = new Set()
