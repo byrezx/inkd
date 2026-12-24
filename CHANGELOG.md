@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/byrezx/inkd/compare/v1.1.1...v1.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **npm:** use inkd-cms for public installs and keep the inkd CLI ([#14](https://github.com/byrezx/inkd/issues/14)) ([e3f59d4](https://github.com/byrezx/inkd/commit/e3f59d47bc07a55d5a028a71ce7b4a6dbaa5721e03c9bd110afaf36dcf07e015))
+
 ## [1.1.1](https://github.com/byrezx/inkd/compare/v1.1.0...v1.1.1) (2026-12-24)
 
 
