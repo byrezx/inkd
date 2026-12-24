@@ -2,18 +2,18 @@ import { memo, useState, useEffect } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react'
 import type { Lang, Story, Sequence, Figure } from '../../../contracts/model'
 import { useDirection } from './Design'
-import { number } from '../reader'
+import { textIn, number } from '../reader'
 import { Evidence } from './Evidence'
 
 type Block = Story['blocks'][number]
 export function blockText(block: Block, lang: Lang) {
   switch (block.type) {
     case 'figure':
-      return block.caption[lang]
+      return textIn(block.caption, lang)
     case 'heading':
-      return block.label[lang]
+      return textIn(block.label, lang)
     case 'list':
-      return block.items.map((item) => item[lang]).join(' · ')
+      return block.items.map((item) => textIn(item, lang)).join(' · ')
     case 'code':
       return block.code
     case 'table':
@@ -23,12 +23,12 @@ export function blockText(block: Block, lang: Lang) {
         .join(' · ')
     case 'sequence':
       return [
-        block.label[lang],
-        ...block.steps.flatMap((step) => [step.label[lang], step.copy[lang], step.preview[lang]]),
+        textIn(block.label, lang),
+        ...block.steps.flatMap((step) => [textIn(step.label, lang), textIn(step.copy, lang), textIn(step.preview, lang)]),
       ].join(' ')
     case 'quote':
     case 'text':
-      return block.copy[lang]
+      return textIn(block.copy, lang)
   }
 }
 
@@ -40,14 +40,14 @@ function Walkthrough({ block, lang, id }: { block: Sequence; lang: Lang; id: str
   const step = block.steps[index]
   const last = index === block.steps.length - 1
   return (
-    <figure className="sequence" id={id} aria-label={block.label[lang]}>
+    <figure className="sequence" id={id} aria-label={textIn(block.label, lang)}>
       <ol className="sequenceTranscript">
         {block.steps.map((item, i) => (
           <li key={i}>
-            <strong>{item.label[lang]}</strong>
-            <p>{item.copy[lang]}</p>
+            <strong>{textIn(item.label, lang)}</strong>
+            <p>{textIn(item.copy, lang)}</p>
             <p>
-              {block.label[lang]} — {item.preview[lang]}
+              {textIn(block.label, lang)} — {textIn(item.preview, lang)}
             </p>
           </li>
         ))}
@@ -58,7 +58,7 @@ function Walkthrough({ block, lang, id }: { block: Sequence; lang: Lang; id: str
             key={i}
             type="button"
             aria-current={index === i ? 'step' : undefined}
-            aria-label={number(i + 1, lang) + ' ' + item.label[lang]}
+            aria-label={number(i + 1, lang) + ' ' + textIn(item.label, lang)}
             onClick={() => setIndex(i)}
           >
             <span>{number(i + 1, lang, 2)}</span>
@@ -67,12 +67,12 @@ function Walkthrough({ block, lang, id }: { block: Sequence; lang: Lang; id: str
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className="stepBody">
-          <strong>{step.label[lang]}</strong>
-          <p>{step.copy[lang]}</p>
+          <strong>{textIn(step.label, lang)}</strong>
+          <p>{textIn(step.copy, lang)}</p>
         </div>
         <div className="stepPreview">
-          <span>{block.label[lang]}</span>
-          <p>{step.preview[lang]}</p>
+          <span>{textIn(block.label, lang)}</span>
+          <p>{textIn(step.preview, lang)}</p>
         </div>
       </div>
       <div className="stepControls">
@@ -184,7 +184,7 @@ const Rich = memo(function Rich({
       const note = s.slice(1, -1),
         n = note.replace(/[۰-۹]/g, (m) => String(m.charCodeAt(0) - 1776))
       if (!notes || +n < 1 || +n > notes.length) return s
-      return <Citation key={i} id={n} label={note} content={notes[+n - 1][lang]} />
+      return <Citation key={i} id={n} label={note} content={textIn(notes[+n - 1], lang)} />
     }
     return s
   })
@@ -210,7 +210,7 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
     <article dir={original ? 'rtl' : undefined} lang={readingLang}>
       {immersive && (
         <div className="lede" lang={lang} dir={fa ? 'rtl' : 'ltr'}>
-          <p dir="auto">{post.deck[lang]}</p>
+          <p dir="auto">{textIn(post.deck, lang)}</p>
         </div>
       )}
       {original && (
@@ -232,11 +232,11 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
         if (b.type === 'figure') figureNumber++
         if (b.type === 'heading')
           return (
-            <h2 dir={direction(b.label[readingLang])} key={i} data-heading id={anchor}>
+            <h2 dir={direction(textIn(b.label, readingLang))} key={i} data-heading id={anchor}>
               {immersive && (
                 <span className="chapterNumber">{number(sectionNumber, readingLang, 2)}</span>
               )}
-              {b.label[readingLang]}
+              {textIn(b.label, readingLang)}
             </h2>
           )
         if (b.type === 'figure')
@@ -263,13 +263,13 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
                 const level = b.levels?.[k] ?? 0
                 return (
                   <li
-                    dir={direction(item[readingLang])}
+                    dir={direction(textIn(item, readingLang))}
                     key={k}
                     aria-level={b.levels && level + 1}
                     value={b.ordered && !level ? ++count : undefined}
                     style={level ? { marginInlineStart: level * 1.4 + 'em', listStyleType: 'circle' } : undefined}
                   >
-                    {rich(item[readingLang])}
+                    {rich(textIn(item, readingLang))}
                   </li>
                 )
               })}
@@ -286,12 +286,12 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
           return (
             <div className="textTable" id={anchor} key={i} tabIndex={0}>
               <table>
-                {b.caption && <caption>{b.caption[readingLang]}</caption>}
+                {b.caption && <caption>{textIn(b.caption, readingLang)}</caption>}
                 <thead>
                   <tr>
                     {b.columns.map((column, k) => (
-                      <th scope="col" dir={direction(column[readingLang])} key={k}>
-                        {rich(column[readingLang])}
+                      <th scope="col" dir={direction(textIn(column, readingLang))} key={k}>
+                        {rich(textIn(column, readingLang))}
                       </th>
                     ))}
                   </tr>
@@ -300,8 +300,8 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
                   {b.rows.map((row, r) => (
                     <tr key={r}>
                       {row.map((cell, k) => (
-                        <td dir={direction(cell[readingLang])} key={k}>
-                          {rich(cell[readingLang])}
+                        <td dir={direction(textIn(cell, readingLang))} key={k}>
+                          {rich(textIn(cell, readingLang))}
                         </td>
                       ))}
                     </tr>
@@ -312,18 +312,18 @@ export function ArticleBody({ post, lang, immersive, showNotes, select, enlarge 
           )
         if (b.type === 'quote')
           return (
-            <blockquote dir={direction(b.copy[readingLang])} id={anchor} key={i}>
-              {rich(b.copy[readingLang])}
+            <blockquote dir={direction(textIn(b.copy, readingLang))} id={anchor} key={i}>
+              {rich(textIn(b.copy, readingLang))}
             </blockquote>
           )
         return (
           <p
-            dir={direction(b.copy[readingLang])}
+            dir={direction(textIn(b.copy, readingLang))}
             id={anchor}
             key={i}
             data-focus={b.focus?.length ? b.focus.join(',') : undefined}
           >
-            {rich(b.copy[readingLang])}
+            {rich(textIn(b.copy, readingLang))}
           </p>
         )
       })}

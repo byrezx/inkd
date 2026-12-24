@@ -31,19 +31,21 @@ async function call(name, input = {}) {
 }
 let server
 try {
-  const [pack] = JSON.parse(
+  // npm 11 returns an array. npm 12 keys each result by package name.
+  const results = JSON.parse(
     npm(['pack', '--ignore-scripts', '--json', '--pack-destination', root], process.cwd()),
   )
+  const [pack] = Object.values(results)
   assert.ok(
     !pack.files.some(({ path }) =>
-      /^(src|tests|scripts)\/|^examples\/journal\/(?!starter\/)|\.token$/.test(path),
+      /^(src|tests|scripts)\/|^examples\/journal\/(?!starter\/)|\.(token|setup|recovery|sqlite.*)$/.test(path),
     ),
   )
   console.log(pack.filename, pack.size, 'bytes')
-  run(process.execPath, [resolve('bin/inkd.mjs'), 'init', 'from-tag'], root)
+  run(process.execPath, [resolve('bin/inkd.mjs'), 'init', 'from-registry'], root)
   assert.equal(
-    JSON.parse(readFileSync(join(root, 'from-tag/package.json'), 'utf8')).dependencies.inkd,
-    'https://github.com/byrezx/inkd/releases/download/v' + pack.version + '/inkd.tgz',
+    JSON.parse(readFileSync(join(root, 'from-registry/package.json'), 'utf8')).dependencies.inkd,
+    pack.version,
   )
   env.INKD_PACKAGE = 'file:' + join(root, pack.filename)
   writeFileSync(join(root, 'package.json'), '{"private":true}')
@@ -62,9 +64,28 @@ try {
     import { createEngine } from 'inkd/engine'
     import { ingest } from 'inkd/ingest'
     import worker from 'inkd/worker'
-    import type { Story } from 'inkd/contracts/model'
+    import type { Story, Local } from 'inkd/contracts/model'
     const reader: ReturnType<typeof namedReader> = createReader({ origin: 'https://example.org' })
-    const post: Story | undefined = (await reader.post('sample'))?.post
+    const edition = await reader.post('sample')
+    const post: Story | undefined = edition?.post
+    const single: Local[] = [{ en: 'Title' }, { fa: 'عنوان' }]
+    // @ts-expect-error At least one language must be present.
+    const empty: Local = {}
+    if (edition) {
+      // @ts-expect-error English-only publications omit fa.
+      edition.post.title.fa.trim()
+      // @ts-expect-error Persian-only publications omit en.
+      edition.theme.brand.en.trim()
+      // @ts-expect-error Graph labels also follow the configured languages.
+      edition.network?.nodes[0].en.trim()
+      edition.post.title.fa?.trim()
+    }
+    const [listing] = await reader.posts()
+    const [stream] = await reader.streams()
+    // @ts-expect-error Listings may be Persian-only.
+    listing.title.en.trim()
+    // @ts-expect-error Live coverage may be English-only.
+    stream.title.fa.trim()
     const engine = createEngine(defineConfig({ language: 'fa' }))
     const blocks = ingest('Sample.').blocks
     const handler: typeof engine.fetch = request => worker.fetch(request, { DB: null!, INKD_ACCESS: '' })
@@ -80,9 +101,12 @@ try {
   assert.ok(!existsSync(join(dir, '.data')))
   const config = read('inkd.config.ts')
   const manifest = read('package.json')
+  const ignore = read('.gitignore')
   cli('init')
   assert.equal(read('package.json'), manifest)
   assert.equal(read('inkd.config.ts'), config)
+  assert.equal(read('.gitignore'), ignore)
+  assert.match(ignore, /^\*\.sqlite\*$/m)
   cli('add', 'reader', 'frontend')
   const module = read('frontend/inkd-reader.mjs')
   assert.equal(module, read('node_modules/inkd/dist/src/client.js'))
@@ -94,7 +118,11 @@ try {
   const existing = join(dir, 'frontend')
   const commonJS = '{"type":"commonjs","scripts":{"dev":"node app.cjs"}}'
   writeFileSync(join(existing, 'package.json'), commonJS)
+  writeFileSync(join(existing, '.gitignore'), 'keep-me\n.data/\n')
   cli('init', 'frontend')
+  cli('init', 'frontend')
+  assert.ok(read('frontend/.gitignore').startsWith('keep-me\n.data/\n'))
+  assert.equal(read('frontend/.gitignore').split('\n').filter(line => line === '*.sqlite*').length, 1)
   assert.equal(read('frontend/package.json'), commonJS)
   assert.ok(existsSync(join(existing, 'inkd.config.mts')))
   run(process.execPath, ['../node_modules/inkd/bin/inkd.mjs', 'add', 'cloudflare'], existing)
@@ -106,7 +134,7 @@ try {
   await new Promise((resolve) => portProbe.close(resolve))
   writeFileSync(
     join(dir, 'inkd.config.ts'),
-    config.replace("project: 'journal',", "project: 'news', port: " + port + ", secondaryLanguage: 'fa',"),
+    config.replace("project: 'journal',", "project: 'news', data: 'storage', port: " + port + ", secondaryLanguage: 'fa',"),
   )
   // Only the post-release check should fetch Journal over the network.
   if (process.env.INKD_RELEASE_TAG) assert.equal(process.env.INKD_RELEASE_TAG, 'v' + pack.version)
@@ -142,10 +170,15 @@ try {
   assert.equal((await fetch(origin + '/mcp', { method: 'POST' })).status, 401)
   assert.match(cli('doctor'), /OK SQLite and migrations[\s\S]*SKIP authenticated MCP/)
   cli('key', 'writer')
+  assert.ok(!existsSync(join(dir, '.data')))
+  run('git', ['init', '--quiet'])
+  const privatePaths = ['inkd.sqlite', 'inkd.sqlite-shm', 'inkd.sqlite-wal', 'inkd.sqlite-journal',
+    'keys/writer.token', 'access.json', 'access.json.setup', 'access.json.recovery'].map(p => 'storage/' + p)
+  assert.deepEqual(run('git', ['check-ignore', ...privatePaths]).trim().split('\n'), privatePaths)
   // Seed an isolated SQLite fixture. The CLI and the MCP client use normal authentication.
-  const db = new DatabaseSync(join(dir, '.data/inkd.sqlite'))
+  const db = new DatabaseSync(join(dir, 'storage/inkd.sqlite'))
   try {
-    const digest = createHash('sha256').update(read('.data/keys/writer.token').trim()).digest('hex')
+    const digest = createHash('sha256').update(read('storage/keys/writer.token').trim()).digest('hex')
     db.prepare(
       "INSERT INTO access_grants(project,name,role,fingerprint,expires,action) VALUES ('news','writer','editor',?,unixepoch()+180,'grant')",
     ).run(digest)
@@ -160,7 +193,8 @@ try {
     db.close()
   }
   const mcp = JSON.parse(read('.mcp.json')).mcpServers.inkd
-  env.INKD_TOKEN_FILE = mcp.env.INKD_TOKEN_FILE
+  assert.deepEqual(mcp.args.slice(-2), ['--key', 'writer'])
+  env.INKD_TOKEN_FILE = 'storage/keys/writer.token'
   assert.match(cli('check'), /Connected with MCP/)
   const diagnosis = cli('doctor')
   assert.match(diagnosis, /OK authenticated MCP/)
@@ -229,7 +263,7 @@ try {
     const edition = await reader.post('hello-world')
     assert.equal(edition.theme.brand.fa,edition.theme.brand.en)
     assert.equal(ingest('name,count\\nx,1').report.format,'csv')
-    const engine = createEngine()
+    const engine = createEngine({ data: 'storage' })
     try { assert.equal((await engine.fetch(new Request('${origin}/health'))).status,200) }
     finally { engine.close() }
   `

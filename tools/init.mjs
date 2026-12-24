@@ -11,26 +11,31 @@ function write(file, content) {
   writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content, null, 2) + '\n')
   created.push(file)
 }
+// Also protect databases and SQLite sidecars when INKD_DATA points outside .data.
+const privateFiles = [
+  '.data/',
+  '*.sqlite*',
+  '*.token',
+  '*.setup',
+  '*.setup.new',
+  '*.recovery',
+  '*access.json',
+  'worker.json',
+  '*.inkd.jsonl',
+]
 const ignore = `node_modules/
 .next/
 .vinext/
 .cloudflare/
 .vite/
 dist/
-.data/
 .env*
 .dev.vars*
-*.token
-*.setup
-*.recovery
-*access.json
-worker.json
-*.inkd.jsonl
+${privateFiles.join('\n')}
 .DS_Store
 `
-// Pin new projects to the tested archive that supplied this CLI, even when started via "latest".
-const release = process.env.INKD_PACKAGE ||
-  'https://github.com/byrezx/inkd/releases/download/v' + manifest.version + '/inkd.tgz'
+// Pin new projects to the exact version of this CLI, even when started via "latest".
+const release = process.env.INKD_PACKAGE || manifest.version
 const findConfig = (dir) =>
   ['ts', 'mts', 'mjs', 'js'].map((ext) => join(dir, 'inkd.config.' + ext)).find(existsSync)
 
@@ -70,15 +75,7 @@ export default defineConfig({
   const gitignore = join(dir, '.gitignore')
   if (existsSync(gitignore)) {
     const rules = readFileSync(gitignore, 'utf8').split(/\r?\n/)
-    const missing = [
-      '.data/',
-      '*.token',
-      '*.setup',
-      '*.recovery',
-      '*access.json',
-      'worker.json',
-      '*.inkd.jsonl',
-    ].filter((rule) => !rules.includes(rule))
+    const missing = privateFiles.filter((rule) => !rules.includes(rule))
     if (missing.length) {
       appendFileSync(gitignore, '\n# Inkd private data\n' + missing.join('\n') + '\n')
       console.log('Added private data exclusions to', gitignore)
@@ -95,15 +92,14 @@ export default defineConfig({
     mcpServers: {
       inkd: {
         command: 'npx',
-        args: ['--no-install', 'inkd', 'mcp'],
-        env: { INKD_TOKEN_FILE: '.data/keys/writer.token' },
+        args: ['--no-install', 'inkd', 'mcp', '--key', 'writer'],
       },
     },
   })
   if (created.length) console.log('Created', created.length, 'files in', dir)
   const install =
     existing && !pkg.dependencies?.inkd && !pkg.devDependencies?.inkd
-      ? 'npm install ' + release
+      ? 'npm install --save-exact ' + (process.env.INKD_PACKAGE || 'inkd@' + manifest.version)
       : 'npm install'
   console.log(
     '\nNext steps\n' + (target ? '  cd ' + target + '\n' : '') + '  ' + install + '\n  npx inkd dev',

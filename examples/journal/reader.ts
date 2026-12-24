@@ -1,4 +1,16 @@
-import type { PublicRoutes, Story, Theme, Network, Lang } from '../../contracts/model'
+import type { PublicRoutes, Story, Theme, Network, Lang, Local } from '../../contracts/model'
+
+// The public API only includes configured languages. Keep a single-language
+// edition readable if the site settings and CMS temporarily differ.
+export function textIn(value: Local, lang: Lang) {
+  return value[lang] ?? value.en ?? value.fa ?? ''
+}
+
+export function nodeName(node: Network['nodes'][number], lang: Lang) {
+  if (lang === 'fa' && !node.fa && node.n) return node.n
+  return textIn(node, lang)
+}
+
 export async function readRoutes({
   origin,
   project,
@@ -19,7 +31,7 @@ export type Listing = Pick<
   'title' | 'date' | 'category' | 'cover' | 'minutes' | 'deck' | 'summary' | 'author' | 'page'
 > & { id: string }
 export function authorNames(author: Story['author'], lang: Lang) {
-  return (Array.isArray(author) ? author : [author]).filter(Boolean).map((a) => a[lang])
+  return (Array.isArray(author) ? author : [author]).filter(Boolean).map((a) => textIn(a, lang))
 }
 export function authorLine(author: Story['author'], lang: Lang) {
   return new Intl.ListFormat(lang, { type: 'conjunction' }).format(authorNames(author, lang))

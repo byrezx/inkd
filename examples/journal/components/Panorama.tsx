@@ -1,3 +1,4 @@
+import { textIn } from '../reader'
 import { useDirection } from './Design'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -33,7 +34,7 @@ function Cover({ post, lang }: Pick<Props, 'post' | 'lang'>) {
     <figure className={'panoramaCover' + (animated ? '' : ' printCover')}>
       <img
         src={post.cover + (playing && animated ? '#play' : '')}
-        alt={post.alt[lang]}
+        alt={textIn(post.alt, lang)}
         width={1440}
         height={524}
         fetchPriority="high"
@@ -58,9 +59,9 @@ export function Panorama({ lang, post, byline, actions }: Props) {
   return (
     <section className="panorama">
       <div className="panoramaIntro">
-        <div className="sectionLabel">{post.category[lang]}</div>
-        <h1 dir={direction(post.title[lang])}>{post.title[lang]}</h1>
-        <p dir={direction(post.deck[lang])}>{post.deck[lang]}</p>
+        <div className="sectionLabel">{textIn(post.category, lang)}</div>
+        <h1 dir={direction(textIn(post.title, lang))}>{textIn(post.title, lang)}</h1>
+        <p dir={direction(textIn(post.deck, lang))}>{textIn(post.deck, lang)}</p>
         <div className="panoramaMeta">
           {byline}
           {actions}

@@ -1,6 +1,6 @@
 import type { Edition, Listing } from './reader'
 import type { Lang, SiteRoutes } from '../../contracts/model'
-import { authorNames, authorLine, plain } from './reader'
+import { textIn, authorNames, authorLine, plain } from './reader'
 
 type Item = Listing & { updated: string }
 const clean = (s: string) =>
@@ -24,10 +24,10 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
   const fa = lang === 'fa'
   const link = base + '/' + lang + '/' + slug
   const chunks = [
-    '# ' + label(post.title[lang]),
+    '# ' + label(textIn(post.title, lang)),
     post.page
       ? ''
-      : [authorLine(post.author, lang), post.date, post.category[lang]].map(label).join(' · '),
+      : [authorLine(post.author, lang), post.date, textIn(post.category, lang)].map(label).join(' · '),
     '[' +
       (fa ? 'نسخهٔ اصلی' : 'Read online') +
       '](' +
@@ -44,8 +44,8 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
           slug +
           '.md)'
         : ''),
-    '![' + label(post.alt[lang]) + '](' + url(post.cover, base) + ')',
-    post.deck[lang],
+    '![' + label(textIn(post.alt, lang)) + '](' + url(post.cover, base) + ')',
+    textIn(post.deck, lang),
   ]
   if (bilingual && !fa && post.englishBrief) {
     chunks.push(
@@ -55,27 +55,27 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
     )
   } else {
     for (const b of post.blocks) {
-      if (b.type === 'heading') chunks.push('## ' + label(b.label[lang]))
-      if (b.type === 'text') chunks.push(inlineText(b.copy[lang]))
+      if (b.type === 'heading') chunks.push('## ' + label(textIn(b.label, lang)))
+      if (b.type === 'text') chunks.push(inlineText(textIn(b.copy, lang)))
       if (b.type === 'quote')
         chunks.push(
-          b.copy[lang]
+          textIn(b.copy, lang)
             .split('\n')
             .map((line) => '> ' + line)
             .join('\n'),
         )
       if (b.type === 'sequence') {
-        chunks.push('### ' + label(b.label[lang]))
+        chunks.push('### ' + label(textIn(b.label, lang)))
         for (const [index, step] of b.steps.entries()) {
           chunks.push(
             index +
               1 +
               '. **' +
-              label(step.label[lang]) +
+              label(textIn(step.label, lang)) +
               '** — ' +
-              label(step.copy[lang]) +
+              label(textIn(step.copy, lang)) +
               '\n\n   > ' +
-              label(step.preview[lang]),
+              label(textIn(step.preview, lang)),
           )
         }
       }
@@ -86,7 +86,7 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
             .map((item, i) => {
               const level = b.levels?.[i] ?? 0
               const mark = b.ordered && !level ? ++count + '. ' : '- '
-              return '    '.repeat(level) + mark + inlineText(item[lang]).replace(/\s*\n\s*/g, ' ')
+              return '    '.repeat(level) + mark + inlineText(textIn(item, lang)).replace(/\s*\n\s*/g, ' ')
             })
             .join('\n'),
         )
@@ -96,26 +96,26 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
         chunks.push(fence + (b.language ?? '') + '\n' + b.code + '\n' + fence)
       }
       if (b.type === 'table') {
-        if (b.caption) chunks.push(b.caption[lang])
+        if (b.caption) chunks.push(textIn(b.caption, lang))
           const line = (cells: string[]) =>
             '| ' + cells.map((c) => clean(inlineText(c)).replaceAll('|', '\\|')).join(' | ') + ' |'
         chunks.push(
           [
-            line(b.columns.map((c) => c[lang])),
+            line(b.columns.map((c) => textIn(c, lang))),
             line(b.columns.map(() => '---')),
-            ...b.rows.map((row) => line(row.map((c) => c[lang]))),
+            ...b.rows.map((row) => line(row.map((c) => textIn(c, lang)))),
           ].join('\n'),
         )
       }
       if (b.type === 'figure') {
-        if (b.src) chunks.push('![' + label((b.description ?? b.caption)[lang]) + '](' + url(b.src, base) + ')')
-        chunks.push(b.caption[lang])
+        if (b.src) chunks.push('![' + label(textIn(b.description ?? b.caption, lang)) + '](' + url(b.src, base) + ')')
+        chunks.push(textIn(b.caption, lang))
         const c = b.chart
         if (c) {
           const detail = c.rows.some((r) => r.detail)
           const columns = [
-            c.unit[lang],
-            ...c.columns.map((col) => col[lang]),
+            textIn(c.unit, lang),
+            ...c.columns.map((col) => textIn(col, lang)),
             ...(detail ? [fa ? 'توضیحات' : 'Details'] : []),
           ]
           const row = (cells: string[]) => '| ' + cells.map(cell).join(' | ') + ' |'
@@ -125,7 +125,7 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
               row(columns.map(() => '---')),
               ...c.rows.map((r) =>
                 row([
-                  r.name[lang],
+                  textIn(r.name, lang),
                   ...r.values.map((v) => (v === null ? '—' : String(v))),
                   ...(detail ? [r.detail?.[lang] ?? ''] : []),
                 ]),
@@ -138,7 +138,7 @@ export function markdown({ post, slug }: Edition, lang: Lang, base: string, bili
     if (post.notes.length)
       chunks.push(
         fa ? '## یادداشت‌ها' : '## Notes',
-        post.notes.map((n, i) => i + 1 + '. ' + n[lang]).join('\n'),
+        post.notes.map((n, i) => i + 1 + '. ' + textIn(n, lang)).join('\n'),
       )
   }
   if (post.source)
@@ -196,7 +196,7 @@ export function feed(
 ) {
   const home = base + '/' + lang
   const self = home + '/' + format
-  const summary = (p: Item) => plain((p.summary ?? p.deck)[lang])
+  const summary = (p: Item) => plain(textIn(p.summary ?? p.deck, lang))
   const link = (p: Item) => home + '/' + p.id
   const published = (p: Item) => p.date + 'T00:00:00Z'
   const updated = posts.reduce(
@@ -215,12 +215,12 @@ export function feed(
         items: posts.map((p) => ({
           id: link(p),
           url: link(p),
-          title: p.title[lang],
+          title: textIn(p.title, lang),
           content_text: summary(p),
           date_published: published(p),
           date_modified: p.updated,
           image: url(p.cover, base),
-          tags: [p.category[lang]],
+          tags: [textIn(p.category, lang)],
           authors: authorNames(p.author, lang).map((name) => ({ name })),
           _inkd: { markdown: link(p) + '.md' },
         })),
@@ -236,7 +236,7 @@ export function feed(
 <link rel="self" href="${xml(self)}"/><link rel="alternate" href="${xml(home)}"/>
 ${posts
   .map(
-    (p) => `<entry><id>${xml(link(p))}</id><title>${xml(p.title[lang])}</title>
+    (p) => `<entry><id>${xml(link(p))}</id><title>${xml(textIn(p.title, lang))}</title>
 <link rel="alternate" type="text/html" href="${xml(link(p))}"/><link rel="alternate" type="text/markdown" href="${xml(link(p))}.md"/>
 ${authorNames(p.author, lang)
   .map((name) => '<author><name>' + xml(name) + '</name></author>')
@@ -254,8 +254,8 @@ ${authorNames(p.author, lang)
 <atom:link rel="self" href="${xml(self)}" type="application/rss+xml"/>
 ${posts
   .map(
-    (p) => `<item><guid isPermaLink="true">${xml(link(p))}</guid><title>${xml(p.title[lang])}</title>
-<link>${xml(link(p))}</link><pubDate>${new Date(published(p)).toUTCString()}</pubDate><category>${xml(p.category[lang])}</category>
+    (p) => `<item><guid isPermaLink="true">${xml(link(p))}</guid><title>${xml(textIn(p.title, lang))}</title>
+<link>${xml(link(p))}</link><pubDate>${new Date(published(p)).toUTCString()}</pubDate><category>${xml(textIn(p.category, lang))}</category>
 ${authorNames(p.author, lang)
   .map((name) => '<dc:creator>' + xml(name) + '</dc:creator>')
   .join('')}<description>${xml(summary(p))}</description></item>`,

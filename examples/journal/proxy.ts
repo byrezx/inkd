@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { settings } from '@publication'
 import { feed, label, markdown, sitemap } from './syndication'
 import type { StreamHead, LiveEdition } from '../../contracts/live'
-import { readRoutes, authorLine, type Edition, type Listing } from './reader'
+import { textIn, readRoutes, authorLine, type Edition, type Listing } from './reader'
 type Item = Listing & { updated: string }
 const formats: Record<string, string> = {
   'feed.xml': 'application/rss+xml',
@@ -202,8 +202,8 @@ export async function proxy(req: Request) {
           '# ' + label(theme.about?.title[lang] ?? title),
           label(description),
           ...(theme.about?.sections ?? []).flatMap((section) => [
-            '## ' + label(section.heading[lang]),
-            label(section.copy[lang]),
+            '## ' + label(textIn(section.heading, lang)),
+            label(textIn(section.copy, lang)),
           ]),
           home + '/' + routes.about,
         ].join('\n\n') + '\n',
@@ -244,7 +244,7 @@ export async function proxy(req: Request) {
           .then(async (r) => r.ok && ((await r.json()) as StreamHead[]).length > 0)
           .catch(() => false))
       const list = (index ? posts.slice(0, 25) : posts).map(
-        (p) => '- [' + label(p.title[lang]) + '](' + home + '/' + p.id + '.md) — ' + p.date,
+        (p) => '- [' + label(textIn(p.title, lang)) + '](' + home + '/' + p.id + '.md) — ' + p.date,
       )
       return send(
         [
@@ -258,7 +258,7 @@ export async function proxy(req: Request) {
             '- [' + (fa ? 'فهرست کامل' : 'Full index') + '](' + home + '/' + archiveFile + ')',
             '- [' + (fa ? 'متن کامل' : 'Full text') + '](' + home + '/llms-full.txt)',
             ...(theme ? ['- [' + (fa ? 'درباره' : 'About') + '](' + home + '/' + aboutFile + ')'] : []),
-            ...pages.map((p) => '- [' + label(p.title[lang]) + '](' + home + '/' + p.id + '.md)'),
+            ...pages.map((p) => '- [' + label(textIn(p.title, lang)) + '](' + home + '/' + p.id + '.md)'),
             ...(showLive
               ? ['- [' + (fa ? 'پوشش زنده' : 'Live coverage') + '](' + home + '/live.md)']
               : []),
@@ -344,22 +344,22 @@ async function serveStream(req: Request, u: URL, parts: RegExpMatchArray, snapsh
     if (key) {
       const { head, items, before } = (await r.json()) as LiveEdition
       chunks.push(
-        '# ' + label(head.title[lang]),
-        label(head.description[lang]),
+        '# ' + label(textIn(head.title, lang)),
+        label(textIn(head.description, lang)),
         href,
         head.state + ' · ' + head.updated,
       )
       for (const it of items) {
         chunks.push(
-          '## ' + it.at + ' · [' + label(it.title[lang]) + '](' + href + '#update-' + it.id + ')',
-          label(it.text[lang]),
+          '## ' + it.at + ' · [' + label(textIn(it.title, lang)) + '](' + href + '#update-' + it.id + ')',
+          label(textIn(it.text, lang)),
         )
         if (it.byline) chunks.push(label(authorLine(it.byline, lang)))
-        if (it.image) chunks.push(label(it.image.alt[lang]) + ' · ' + it.image.src)
-        if (it.source) chunks.push(label(it.source.label[lang]) + ' · ' + it.source.url)
+        if (it.image) chunks.push(label(textIn(it.image.alt, lang)) + ' · ' + it.image.src)
+        if (it.source) chunks.push(label(textIn(it.source.label, lang)) + ' · ' + it.source.url)
         if (it.correction)
           chunks.push(
-            (fa ? 'اصلاحیه' : 'Correction') + ' · ' + it.edited + ' · ' + label(it.correction[lang]),
+            (fa ? 'اصلاحیه' : 'Correction') + ' · ' + it.edited + ' · ' + label(textIn(it.correction, lang)),
           )
       }
       if (before)
@@ -373,7 +373,7 @@ async function serveStream(req: Request, u: URL, parts: RegExpMatchArray, snapsh
         ...list.map(
           (s) =>
             '- [' +
-            label(s.title[lang]) +
+            label(textIn(s.title, lang)) +
             '](' +
             href +
             '/' +

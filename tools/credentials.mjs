@@ -5,6 +5,11 @@ export const project = process.env.INKD_PROJECT || 'journal'
 if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(project)) throw Error('Invalid INKD_PROJECT')
 const dir = resolve(process.env.INKD_DATA || '.data')
 export const configFile = resolve(dir, 'access.json')
+export function agentKeyFile(name) {
+  if (!name || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(name))
+    throw Error('Use an agent key label with letters, numbers, underscores or hyphens')
+  return resolve(dir, 'keys', name + '.token')
+}
 const write = (file, data) => writeFileSync(file, data + '\n', { mode: 0o600, flag: 'wx' })
 export const randomKey = (prefix) => prefix + randomBytes(32).toString('base64url')
 export const fingerprint = (value) => createHash('sha256').update(value).digest('hex')

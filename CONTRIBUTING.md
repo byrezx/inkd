@@ -32,3 +32,15 @@ Use `perf` for performance fixes and `revert` for reversions. Other accepted typ
 4. The final job installs the package built from that tag and checks that `inkd add site` downloads the matching Journal files. If the download fails, rerun the failed job. Correct a bad release with a follow-up PR and a new version. Moving or deleting a tag would break existing installations.
 
 Starting with 1.1.0, the workflow attaches the tested archive and its SHA-256 checksum to the GitHub Release. The repository requires squash merges and the `title`, `test (24)` and `test (26)` checks on `main`. GitHub Actions needs permission to create pull requests. Only the release and attachment jobs request write access. Test jobs use read-only access.
+
+## Release on npm
+
+After approval for an npm release, download the verified `inkd.tgz` and `inkd.tgz.sha256` assets from the matching GitHub release into a clean directory. Check the version and file list before publishing the same archive.
+
+```sh
+shasum -a 256 -c inkd.tgz.sha256
+npm publish --dry-run --access public ./inkd.tgz
+npm publish --access public ./inkd.tgz
+```
+
+Check `npm view inkd version dist.integrity` against the release, then test `npx inkd@latest init my-publication` and `npm install` in a fresh project. New projects require their exact CLI version on npm. The optional Journal download uses the corresponding GitHub tag.

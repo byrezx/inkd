@@ -29,7 +29,7 @@ import {
 } from 'lucide-react'
 import { SearchPanel } from './SearchPanel'
 import { About, Drawer } from './Publication'
-import { authorLine, date, number, wordFit, type Edition, type Listing } from '../reader'
+import { textIn, authorLine, date, number, wordFit, type Edition, type Listing } from '../reader'
 import type { Lang, Figure, Theme, SiteRoutes } from '../../../contracts/model'
 import { Masthead, Imprint, navigationHref } from './Imprint'
 import { Frontispiece } from './Frontispiece'
@@ -143,7 +143,7 @@ export function Reader({
   const { active, focus, progress } = useReadingProgress(immersive)
   const [shareURL, setShareURL] = useState('')
   const sections = post.blocks.flatMap((block, i) =>
-    block.type === 'heading' ? [{ label: block.label[lang], i }] : [],
+    block.type === 'heading' ? [{ label: textIn(block.label, lang), i }] : [],
   )
   const figures = post.blocks.flatMap((block, i) => (block.type === 'figure' ? [{ block, i }] : []))
   const has = (key: Theme['modules'][number]) => theme.modules.includes(key)
@@ -237,15 +237,15 @@ export function Reader({
           aria-current={current ? 'page' : undefined}
           onClick={close}
         >
-          {item.label[lang]}
+          {textIn(item.label, lang)}
         </a>
       ) : (
         <button key={item.target} data-nav={item.target} onClick={() => activate(item.target)}>
-          {item.label[lang]}
+          {textIn(item.label, lang)}
         </button>
       )
     })
-  const title = post.title[lang],
+  const title = textIn(post.title, lang),
     emphasis = title.slice(-1)
   const titleBody = title.match(/[؟?.!]$/) ? title.slice(0, -1) : title
   const saveLabel = saved ? t('حذف از ذخیره‌ها', 'Remove bookmark') : t('ذخیره نوشته', 'Bookmark')
@@ -361,19 +361,19 @@ export function Reader({
     ) : (
       <section className={'hero ' + theme.hero} key="hero">
         <div className="intro">
-          <div className="kicker">{post.category[lang]}</div>
+          <div className="kicker">{textIn(post.category, lang)}</div>
           <h1 dir={direction(title)} style={wordFit(titleBody)}>
             {titleBody.replaceAll('-', '‑')}
             {title !== titleBody && <span>{emphasis}</span>}
           </h1>
-          <p dir={direction(post.deck[lang])} className="deck">
-            {post.deck[lang]}
+          <p dir={direction(textIn(post.deck, lang))} className="deck">
+            {textIn(post.deck, lang)}
           </p>
           {byline}
           {has('tools') && tools}
         </div>
         <div className="art">
-          <img src={post.cover} alt={post.alt[lang]} fetchPriority="high" width="1402" height="1122" />
+          <img src={post.cover} alt={textIn(post.alt, lang)} fetchPriority="high" width="1402" height="1122" />
         </div>
       </section>
     )
@@ -571,7 +571,7 @@ export function Reader({
     story,
     network: network && (
       <section id="network" key="network" className="fullMap">
-        <h2>{network.name[lang]}</h2>
+        <h2>{textIn(network.name, lang)}</h2>
         <Explorer data={network} lang={lang} />
       </section>
     ),
@@ -581,7 +581,7 @@ export function Reader({
         <ol dir={original ? 'rtl' : undefined} lang={readingLang}>
           {post.notes.map((n, i) => (
             <li id={'note-' + (i + 1)} key={i}>
-              {n[lang]}{' '}
+              {textIn(n, lang)}{' '}
               <a href={'#cite-' + (i + 1)} aria-label={t('بازگشت به متن', 'Back to text')}>
                 ↩
               </a>
@@ -617,9 +617,9 @@ export function Reader({
                     <img alt="" loading="lazy" src={p.cover} width="140" height="112" />
                     <div>
                       <small>
-                        {p.category[lang]} · {date(p.date, lang)}
+                        {textIn(p.category, lang)} · {date(p.date, lang)}
                       </small>
-                      <h3 dir={direction(p.title[lang])}>{p.title[lang]}</h3>
+                      <h3 dir={direction(textIn(p.title, lang))}>{textIn(p.title, lang)}</h3>
                     </div>
                   </a>
                 ))}
@@ -782,7 +782,7 @@ export function Reader({
                     <button key={i} onClick={() => jump('block-' + i)}>
                       {block.chart ? <ChartNoAxesCombined /> : <Scan />}
                       <b>{number(k + 1, lang, 2)}</b>
-                      {block.caption[lang]}
+                      {textIn(block.caption, lang)}
                     </button>
                   ))}
                 </div>

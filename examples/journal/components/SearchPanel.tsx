@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { Search, X, FileText, Waypoints, CornerDownLeft, ChevronRight, ChevronLeft } from 'lucide-react'
-import { date, normalize, plain, type Listing, type Edition } from '../reader'
+import { date, nodeName, normalize, plain, textIn, type Listing, type Edition } from '../reader'
 import type { Lang } from '../../../contracts/model'
 import { blockText } from './ArticleBody'
 
@@ -72,10 +72,10 @@ export function SearchPanel({ lang, archive, posts, story, network, select, jump
   const local: { id: string; text: string; action: () => void; icon: ReactNode }[] = []
   if (story && search) {
     for (const node of network?.nodes ?? []) {
-      if (normalize((node.fa ?? node.n ?? '') + ' ' + node.en).includes(search))
+      if (normalize((node.fa ?? node.n ?? '') + ' ' + (node.en ?? '')).includes(search))
         local.push({
           id: node.id,
-          text: fa ? (node.fa ?? node.n ?? node.en) : node.en,
+          text: nodeName(node, lang),
           action: () => select(node.id),
           icon: <Waypoints />,
         })
@@ -210,14 +210,14 @@ export function SearchPanel({ lang, archive, posts, story, network, select, jump
                 <img loading="lazy" alt="" src={p.cover} width={72} height={50} />
                 <span className="matchBody">
                   <span className="matchText">
-                    <bdi>{highlight(p.title[lang], term)}</bdi>
+                    <bdi>{highlight(textIn(p.title, lang), term)}</bdi>
                   </span>
                   <small>
                     {p.page ? (
                       t('Page', 'صفحه')
                     ) : (
                       <>
-                        <bdi>{p.category[lang]}</bdi> ·{' '}
+                        <bdi>{textIn(p.category, lang)}</bdi> ·{' '}
                         <time dateTime={p.date}>{date(p.date, lang)}</time>
                       </>
                     )}

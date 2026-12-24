@@ -3,7 +3,7 @@ import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, AriaComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import type { Chart, Lang } from '../../../contracts/model'
-import { number } from '../reader'
+import { textIn, number } from '../reader'
 use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer])
 export function draw(
   container: HTMLDivElement,
@@ -43,7 +43,7 @@ export function draw(
     const compact = container.clientWidth < 420
     // Tilt the names when the longest one is wider than its share of the axis.
     const labelSize = compact ? 10 : 11
-    const longest = Math.min(130, Math.max(...chart.rows.map((r) => r.name[lang].length)) * labelSize * 0.58)
+    const longest = Math.min(130, Math.max(...chart.rows.map((r) => textIn(r.name, lang).length)) * labelSize * 0.58)
     const crowded = longest + 6 > (container.clientWidth - 54) / chart.rows.length
     const format = (v: number) => number(v, lang) + (circle ? (lang === 'fa' ? '٪' : '%') : '')
     const common = {
@@ -73,7 +73,7 @@ export function draw(
                 emphasis: { scaleSize: 4 },
                 label: { show: false },
                 data: chart.rows.map((r, i) => ({
-                  name: r.name[lang],
+                  name: textIn(r.name, lang),
                   value: r.values[0],
                   itemStyle: {
                     color: palette[i % palette.length],
@@ -89,7 +89,7 @@ export function draw(
             grid: { left: 38, right: 16, bottom: crowded ? 34 + longest * 0.55 : 46, top: 32 },
             xAxis: {
               type: 'category',
-              data: chart.rows.map((r) => r.name[lang]),
+              data: chart.rows.map((r) => textIn(r.name, lang)),
               axisLabel: {
                 interval: 0,
                 rotate: crowded ? 33 : 0,
@@ -111,7 +111,7 @@ export function draw(
             },
             series: series.map((label, j) => ({
               type: chart.type,
-              name: label[lang],
+              name: textIn(label, lang),
               data: chart.rows.map((r) => r.values[j]),
               barMaxWidth: 34,
               symbol: 'circle',

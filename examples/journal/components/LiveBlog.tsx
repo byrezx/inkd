@@ -25,7 +25,7 @@ import {
 import type { Lang, SiteRoutes } from '../../../contracts/model'
 import type { Dispatch, StreamHead, LiveEdition, Identity } from '../../../contracts/live'
 import { LiveArt } from './LiveArt'
-import { authorLine, number, date } from '../reader'
+import { textIn, authorLine, number, date } from '../reader'
 
 type Base = { lang: Lang; identity: Identity & { routes: SiteRoutes }; bilingual: boolean }
 function clock(at: string, lang: Lang, seconds = false) {
@@ -92,7 +92,7 @@ function Frame({
         <link rel="alternate" type="text/markdown" href={home + tail + '.md'} />
         <div className="pressWidth">
           <header className="pressTop">
-            <a className="pressName" href={home} aria-label={identity.brand[lang]}>
+            <a className="pressName" href={home} aria-label={textIn(identity.brand, lang)}>
               <PublicationName theme={identity} lang={lang} />
             </a>
             <nav>
@@ -138,7 +138,7 @@ function Frame({
           {children}
           <footer className="pressFoot">
             <a href={home}>
-              <bdi>{identity.brand[lang]}</bdi>
+              <bdi>{textIn(identity.brand, lang)}</bdi>
             </a>
             <div>
               <a href={home + tail + '.md'}>Markdown</a>
@@ -214,11 +214,11 @@ export function LiveIndex({ lang, identity, initial, bilingual }: Base & { initi
               <div>
                 <div className="liveOver">
                   <Badge head={head} lang={lang} />
-                  {head.topic[lang]}
+                  {textIn(head.topic, lang)}
                 </div>
-                <h2 dir={textDirection(head.title[lang], lang, identity.design)}>{head.title[lang]}</h2>
-                <p dir={textDirection(head.description[lang], lang, identity.design)}>
-                  {head.description[lang]}
+                <h2 dir={textDirection(textIn(head.title, lang), lang, identity.design)}>{textIn(head.title, lang)}</h2>
+                <p dir={textDirection(textIn(head.description, lang), lang, identity.design)}>
+                  {textIn(head.description, lang)}
                 </p>
                 <small>
                   {date(head.started.slice(0, 10), lang)} · {number(head.count, lang)}{' '}
@@ -263,19 +263,19 @@ function Update({ item, lang, started }: { item: Dispatch; lang: Lang; started: 
           {item.byline && <bdi>{authorLine(item.byline, lang)}</bdi>}
           <Share lang={lang} anchor={item.id} />
         </div>
-        <h3 dir={direction(item.title[lang])}>{item.title[lang]}</h3>
-        <p dir={direction(item.text[lang])}>{item.text[lang]}</p>
+        <h3 dir={direction(textIn(item.title, lang))}>{textIn(item.title, lang)}</h3>
+        <p dir={direction(textIn(item.text, lang))}>{textIn(item.text, lang)}</p>
         {item.image && (
           <img
             src={item.image.src}
-            alt={item.image.alt[lang]}
+            alt={textIn(item.image.alt, lang)}
             loading="lazy"
             referrerPolicy="no-referrer"
           />
         )}
         {item.source && (
           <a className="pressSource" href={item.source.url} target="_blank" rel="noopener noreferrer">
-            {item.source.label[lang]} {fa ? <ArrowUpLeft size={15} /> : <ArrowUpRight size={15} />}
+            {textIn(item.source.label, lang)} {fa ? <ArrowUpLeft size={15} /> : <ArrowUpRight size={15} />}
           </a>
         )}
         {item.correction && (
@@ -283,7 +283,7 @@ function Update({ item, lang, started }: { item: Dispatch; lang: Lang; started: 
             <b>
               {fa ? 'اصلاحیه' : 'Correction'} · {clock(item.edited, lang)}
             </b>{' '}
-            {item.correction[lang]}
+            {textIn(item.correction, lang)}
           </p>
         )}
       </div>
@@ -461,11 +461,11 @@ export function LiveBlog({ initial, lang, identity, bilingual }: Base & { initia
           <div className="heroCopy">
             <div className="liveOver">
               <Badge head={head} lang={lang} />
-              {head.topic[lang]}
+              {textIn(head.topic, lang)}
             </div>
-            <h1 dir={textDirection(head.title[lang], lang, identity.design)}>{head.title[lang]}</h1>
-            <p dir={textDirection(head.description[lang], lang, identity.design)}>
-              {head.description[lang]}
+            <h1 dir={textDirection(textIn(head.title, lang), lang, identity.design)}>{textIn(head.title, lang)}</h1>
+            <p dir={textDirection(textIn(head.description, lang), lang, identity.design)}>
+              {textIn(head.description, lang)}
             </p>
             <div className="coverageDate">
               <time dateTime={head.started}>{date(head.started.slice(0, 10), lang)}</time>
@@ -568,7 +568,7 @@ export function LiveBlog({ initial, lang, identity, bilingual }: Base & { initia
                   <time dateTime={it.at} dir="ltr">
                     {clock(it.at, lang)}
                   </time>
-                  <span>{it.title[lang]}</span>
+                  <span>{textIn(it.title, lang)}</span>
                 </a>
               ))}
               <a href={'/' + lang + '/live'} className="railBack">

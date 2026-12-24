@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Waypoints,
 } from 'lucide-react'
-import { normalize, number } from '../reader'
+import { textIn, normalize, number } from '../reader'
 import type { Chart, Figure, Lang } from '../../../contracts/model'
 
 function ChartView({
@@ -56,9 +56,9 @@ function ChartView({
       {!circle && (
         <div className="keys">
           {chart.columns.map((c, i) => (
-            <span key={i}>{c[lang]}</span>
+            <span key={i}>{textIn(c, lang)}</span>
           ))}
-          <small>{chart.unit[lang]}</small>
+          <small>{textIn(chart.unit, lang)}</small>
         </div>
       )}
       <div className="chartWrap">
@@ -66,7 +66,7 @@ function ChartView({
         {circle && (
           <div className="centerLabel">
             <b>{value(row.values[0])}</b>
-            <span>{row.name[lang]}</span>
+            <span>{textIn(row.name, lang)}</span>
           </div>
         )}
       </div>
@@ -74,7 +74,7 @@ function ChartView({
         <div className="barList">
           {chart.rows.map((r, i) => (
             <button key={i} aria-pressed={selected === i} onClick={() => select(i)}>
-              <span>{r.name[lang]}</span>
+              <span>{textIn(r.name, lang)}</span>
               <b>{value(r.values[0])}</b>
             </button>
           ))}
@@ -82,8 +82,8 @@ function ChartView({
       )}
       <div className="reading" aria-live="polite">
         <div>
-          <b>{row.name[lang]}</b> · {row.values.map(value).join(' / ')}
-          {row.detail && <small>{row.detail[lang]}</small>}
+          <b>{textIn(row.name, lang)}</b> · {row.values.map(value).join(' / ')}
+          {row.detail && <small>{textIn(row.detail, lang)}</small>}
         </div>
         {row.entity && (
           <button className="jump" onClick={() => onSelect(row.entity!)}>
@@ -121,8 +121,8 @@ function Connections({
           const other = before ? e.start : e.end
           return (
             <button key={i} onClick={() => setIndex(other)}>
-              <b>{chart.rows[other].name[lang]}</b>
-              <small>{e.label[lang]}</small>
+              <b>{textIn(chart.rows[other].name, lang)}</b>
+              <small>{textIn(e.label, lang)}</small>
             </button>
           )
         })}
@@ -137,14 +137,14 @@ function Connections({
       >
         {chart.rows.map((r, i) => (
           <option key={i} value={i}>
-            {r.name[lang]}
+            {textIn(r.name, lang)}
           </option>
         ))}
       </select>
       {branch(inbound, true)}
       <div className="flowCore" aria-live="polite">
-        <b>{node.name[lang]}</b>
-        {node.detail && <small>{node.detail[lang]}</small>}
+        <b>{textIn(node.name, lang)}</b>
+        {node.detail && <small>{textIn(node.detail, lang)}</small>}
         {node.entity && (
           <button className="jump" onClick={() => onSelect(node.entity!)}>
             <Waypoints />
@@ -176,7 +176,7 @@ function Profiles({
             onClick={() => setOpen(open === i ? -1 : i)}
           >
             <span>{number(i + 1, lang, 2)}</span>
-            {r.name[lang]}
+            {textIn(r.name, lang)}
             <ChevronDown size={18} />
           </button>
           {open === i && (
@@ -205,21 +205,21 @@ function Table({ chart, lang }: { chart: Chart; lang: Lang }) {
         function linked(language: Lang) {
           const entries = chart
             .links!.filter((e) => e.start === i)
-            .map((e) => chart.rows[e.end].name[language] + ' (' + e.label[language] + ')')
+            .map((e) => textIn(chart.rows[e.end].name, language) + ' (' + textIn(e.label, language) + ')')
           return [r.detail?.[language], ...entries].filter(Boolean).join(' · ')
         }
         return { ...r, detail: { fa: linked('fa'), en: linked('en') } }
       })
     : chart.rows
   const rows = data.filter((r) =>
-    normalize(r.name[lang] + (r.detail?.[lang] || '')).includes(normalize(q)),
+    normalize(textIn(r.name, lang) + (r.detail?.[lang] || '')).includes(normalize(q)),
   )
   if (sort)
     rows.sort(
       (a, b) =>
         sort.sign *
         (sort.i < 0
-          ? a.name[lang].localeCompare(b.name[lang], lang)
+          ? textIn(a.name, lang).localeCompare(textIn(b.name, lang), lang)
           : (a.values[sort.i] ?? 0) - (b.values[sort.i] ?? 0)),
     )
   const download = () => {
@@ -231,10 +231,10 @@ function Table({ chart, lang }: { chart: Chart; lang: Lang }) {
     const cells = [
       [
         fa ? 'عنوان' : 'Name',
-        ...(profiles ? [] : chart.columns.map((c) => c[lang])),
+        ...(profiles ? [] : chart.columns.map((c) => textIn(c, lang))),
         fa ? 'توضیحات' : 'Details',
       ],
-      ...rows.map((r) => [r.name[lang], ...(profiles ? [] : r.values), r.detail?.[lang] || '']),
+      ...rows.map((r) => [textIn(r.name, lang), ...(profiles ? [] : r.values), r.detail?.[lang] || '']),
     ]
     const blob = new Blob(['\ufeff' + cells.map((r) => r.map(csvCell).join(',')).join('\r\n')], {
       type: 'text/csv;charset=utf-8',
@@ -276,7 +276,7 @@ function Table({ chart, lang }: { chart: Chart; lang: Lang }) {
               {profiles ? (
                 <th>{fa ? 'توضیحات' : 'Details'}</th>
               ) : (
-                chart.columns.map((c, i) => heading(i, c[lang]))
+                chart.columns.map((c, i) => heading(i, textIn(c, lang)))
               )}
             </tr>
           </thead>
@@ -284,8 +284,8 @@ function Table({ chart, lang }: { chart: Chart; lang: Lang }) {
             {rows.map((r, i) => (
               <tr key={i}>
                 <td>
-                  {r.name[lang]}
-                  {!profiles && r.detail && <small>{r.detail[lang]}</small>}
+                  {textIn(r.name, lang)}
+                  {!profiles && r.detail && <small>{textIn(r.detail, lang)}</small>}
                 </td>
                 {profiles ? (
                   <td>{r.detail?.[lang]}</td>
@@ -332,7 +332,7 @@ export function Evidence({
           </button>
         )}
       </div>
-      <figcaption>{fig.caption[lang]}</figcaption>
+      <figcaption>{textIn(fig.caption, lang)}</figcaption>
       {c ? (
         <>
           {c.type !== 'table' && (
@@ -357,13 +357,13 @@ export function Evidence({
         </>
       ) : (
         <button className="scan" onClick={() => onOpen(fig)}>
-          <img alt={fig.caption[lang]} src={fig.src} loading="lazy" />
+          <img alt={textIn(fig.caption, lang)} src={fig.src} loading="lazy" />
           <span>
             <Maximize2 />
           </span>
         </button>
       )}
-      {fig.description && <p className="annotation">{fig.description[lang]}</p>}
+      {fig.description && <p className="annotation">{textIn(fig.description, lang)}</p>}
     </figure>
   )
 }
@@ -385,7 +385,7 @@ export function Lightbox({ fig, lang }: { fig: Figure; lang: Lang }) {
   return (
     <div className="lightbox">
       <div className="viewerTools">
-        <span>{fig.caption[lang]}</span>
+        <span>{textIn(fig.caption, lang)}</span>
         <div dir="ltr">
           <button
             className="icon"
@@ -435,7 +435,7 @@ export function Lightbox({ fig, lang }: { fig: Figure; lang: Lang }) {
       >
         <img
           src={fig.src}
-          alt={fig.caption[lang]}
+          alt={textIn(fig.caption, lang)}
           style={{ width: zoom * 100 + '%' }}
           draggable={false}
         />

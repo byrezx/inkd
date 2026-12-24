@@ -1,10 +1,11 @@
 import { Search, Sun, Moon, Menu, ArrowUp, ArrowUpLeft, ArrowUpRight } from 'lucide-react'
 import type { Lang, Theme, SiteRoutes } from '../../../contracts/model'
 import type { ReactNode } from 'react'
+import { textIn } from '../reader'
 
 type Identity = { theme: Theme; lang: Lang }
 export function PublicationName({ theme, lang }: { theme: Pick<Theme, 'brand' | 'mark'>; lang: Lang }) {
-  const name = theme.brand[lang]
+  const name = textIn(theme.brand, lang)
   if (theme.mark === '/icon.svg' && name === 'Inkd Journal')
     return (
       <span className="journalName" dir="ltr">
@@ -22,7 +23,7 @@ export function PublicationName({ theme, lang }: { theme: Pick<Theme, 'brand' | 
 
 export function Wordmark({ theme, lang }: Identity) {
   return (
-    <a className="brand" href={'/' + lang} aria-label={theme.brand[lang]}>
+    <a className="brand" href={'/' + lang} aria-label={textIn(theme.brand, lang)}>
       <PublicationName theme={theme} lang={lang} />
     </a>
   )
@@ -90,14 +91,14 @@ export function Imprint({
       <div className="wrap colophon">
         <div className="signoff">
           <Wordmark theme={theme} lang={lang} />
-          <p>{(settings?.line ?? theme.description)[lang]}</p>
+          <p>{textIn(settings?.line ?? theme.description, lang)}</p>
         </div>
         <div className="footLinks">
           {theme.navigation.map((item) => {
             const href = navigationHref(item, lang, routes)
             return href ? (
               <a key={href} href={href} data-nav={item.target}>
-                {item.label[lang]}
+                {textIn(item.label, lang)}
               </a>
             ) : null
           })}
@@ -105,7 +106,7 @@ export function Imprint({
         <div className="footLinks">
           {settings?.links?.map((item) => (
             <a href={item.href} key={item.href} rel="noopener noreferrer">
-              {item.label[lang]} <Arrow size={15} />
+              {textIn(item.label, lang)} <Arrow size={15} />
             </a>
           ))}
           <a href={'/' + lang + '/feed.xml'} dir="ltr">
