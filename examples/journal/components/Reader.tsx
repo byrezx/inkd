@@ -114,7 +114,9 @@ export function Reader({
   about,
   live,
   bilingual,
+  preview = false,
 }: Edition & {
+  preview?: boolean
   posts: Listing[]
   lang: Lang
   routes: SiteRoutes
@@ -293,7 +295,7 @@ export function Reader({
       </span>
     </div>
   )
-  const miniActions = (
+  const miniActions = !preview && (
     <div className="miniActions">
       {!post.page && (
         <button

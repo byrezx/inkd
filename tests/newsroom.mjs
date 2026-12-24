@@ -2,7 +2,7 @@
 import { serve } from '@hono/node-server'
 import { createHash, randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -28,10 +28,12 @@ export async function newsroom(t, options = {}) {
   })
   await once(server, 'listening')
   const url = new URL('http://127.0.0.1:' + server.address().port + '/mcp')
+  const editorKey = join(data, 'test-editor.token')
   const roles = {}
   for (const role of ['owner', 'reader', 'editor', 'publisher']) {
     const owner = role === 'owner'
     const token = (owner ? 'inkd_owner_' : 'inkd_agent_') + randomBytes(32).toString('base64url')
+    if (role === 'editor') writeFileSync(editorKey, token, { mode: 0o600 })
     const digest = createHash('sha256').update(token).digest('hex')
     if (owner) db.prepare(`INSERT INTO access_owners(project,credential,public_key,counter,recovery_hash,session_hash,expires)
       VALUES ('paper','test','test',0,'test',?,unixepoch()+300)`).run(digest)
@@ -54,5 +56,5 @@ export async function newsroom(t, options = {}) {
   })
   const transition = (base, action) => roles.owner('transition', { ...key, base, action })
   const publicPost = async () => (await fetch(new URL('/v1/paper/posts/hello-world', url))).json()
-  return { ...roles, key, db, url, engine, edit, transition, publicPost }
+  return { ...roles, key, db, editorKey, url, engine, edit, transition, publicPost }
 }
