@@ -154,16 +154,23 @@ export default defineConfig({
   console.log('\nNext steps\n  cd ' + (extra[0] ?? 'site') + '\n  npm install\n  npm run dev')
 } else if (command === 'add' && target === 'cloudflare' && !extra.length) {
   const config = findConfig('.') ?? 'inkd.config.ts'
+  const esm = existsSync('package.json') && JSON.parse(readFileSync('package.json', 'utf8')).type === 'module'
+  // cf loads this exact .ts filename in the host's module mode. Vite's plugin needs ESM.
   write(
     'cloudflare.config.ts',
-    `import { cloudflare } from '${manifest.name}/cloudflare'
+    esm ? `import { cloudflare } from '${manifest.name}/cloudflare'
 import config from './${config}'
 
 export default cloudflare(config)
+` : `const { cloudflare } = require('${manifest.name}/cloudflare')
+const config = require('./${config}')
+
+module.exports = cloudflare(config.default ?? config)
 `,
   )
+  const vite = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(ext => 'vite.config.' + ext).find(existsSync)
   write(
-    'vite.config.ts',
+    vite ?? (esm ? 'vite.config.ts' : 'vite.config.mts'),
     `import { cloudflare } from '@cloudflare/vite-plugin'
 import { defineConfig } from 'vite'
 
