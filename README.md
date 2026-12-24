@@ -4,25 +4,32 @@
 
 Inkd gives your agents a shared editorial workflow over [MCP](https://modelcontextprotocol.io/specification/2026-07-28). Writers draft articles, reviewers check revisions, and publishers decide what goes live. Your website reads the published edition over HTTP. Editing a live story leaves the previous edition online until you publish again.
 
-Inkd is an npm package. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
+Inkd is available from GitHub. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
 
 [Quick start](#quick-start) · [Raw material](#start-from-raw-material) · [Use it in your app](#use-it-in-your-app) · [Cloudflare](#deploy-to-cloudflare) · [Agent access](#give-an-agent-write-access) · [Backups](#back-up-and-restore-content)
 
 ## Quick start
 
-You need Node.js 24.13 or newer and a browser that supports passkeys.
+You need Git, Node.js 24.13 or newer and a browser that supports passkeys. Inkd hasn't been published to the npm registry yet. Build the package from source and keep the resulting archive in your project.
 
 ```sh
-npx inkd init my-publication
-cd my-publication
+git clone https://github.com/byrezx/inkd.git
+cd inkd
+npm ci
+mkdir ../my-publication
+archive=$(npm pack --silent --pack-destination ../my-publication)
+INKD_PACKAGE="file:./$archive" node bin/inkd.mjs init ../my-publication
+cd ../my-publication
 npm install
-npx inkd dev
+npm run dev
 ```
 
-If you already have a Next.js, React or Node project, run the following in its root. `init` keeps the existing package scripts and configuration. It adds missing private data exclusions to `.gitignore`. Run your app and the CMS in separate terminals.
+For an existing Next.js, React or Node app, clone Inkd and run `npm ci` in the checkout as above. Then run these commands from the checkout, replacing `../my-app` with your app's path. `init` keeps your existing scripts and configuration and adds missing private data exclusions to `.gitignore`. Run your app and the CMS in separate terminals.
 
 ```sh
-npm install inkd
+archive=$(npm pack --silent --pack-destination ../my-app)
+cd ../my-app
+npm install "./$archive"
 npx inkd init
 npx inkd dev
 ```
@@ -51,13 +58,13 @@ A new project includes `.mcp.json` and `AGENTS.md`, so an MCP client opened in t
 The optional [Journal website](https://github.com/byrezx/inkd/blob/main/examples/journal/README.md) and its frontend dependencies stay out of the core install. To use Journal, run these commands in a second terminal.
 
 ```sh
-npx inkd add site
+INKD_SITE_SOURCE=../inkd/examples/journal npx inkd add site
 cd site
 npm install
 npm run dev
 ```
 
-`add site` downloads the matching Journal files from the project's GitHub release tag and checks their SHA-256 hashes before writing them. Journal gets the public types and language helper directly, so it can build independently of the CMS. The generated `site.config.ts` contains the public CMS address, project and languages. To target the configured Worker, use `npx inkd add site --remote`. If you change these settings later, update the website's config or environment too.
+The command above uses the same checkout that built the package. For a [tagged release](https://github.com/byrezx/inkd/releases), you can omit `INKD_SITE_SOURCE` to download Journal from the matching GitHub tag. In both cases Inkd verifies SHA-256 hashes before writing the files. Journal gets the public types and language helper directly, so it can build independently of the CMS. The generated `site.config.ts` contains the public CMS address, project and languages. To target the configured Worker, use `npx inkd add site --remote`. If you change these settings later, update the website's config or environment too.
 
 ### Commands
 
@@ -330,6 +337,8 @@ Import previews changes by default. To restore elsewhere, set `INKD_ENDPOINT` to
 
 ## Work on Inkd itself
 
+See [Contributing to Inkd](https://github.com/byrezx/inkd/blob/main/CONTRIBUTING.md) for feature branches, pull request titles and GitHub releases.
+
 ```sh
 git clone https://github.com/byrezx/inkd.git
 cd inkd
@@ -342,20 +351,7 @@ npm run build:node && npm start
 
 Run `npm test` for parser, reader and configuration tests. Run `npm run test:package` to pack the release, install it in a temporary directory, start SQLite, and exercise the generated HTTP and stdio clients against disposable fixtures. Run `npm run build` for the Worker. Check the optional frontend with `npm --prefix examples/journal ci`, `npm --prefix examples/journal run check` and `npm --prefix examples/journal run build`.
 
-To use the local package before an npm release, start in this checkout.
-
-```sh
-mkdir -p .local
-npm pack --pack-destination .local
-export INKD_PACKAGE="file:$PWD/.local/inkd-1.0.1.tgz"
-export INKD_SITE_SOURCE="$PWD/examples/journal"
-node bin/inkd.mjs init .local/my-publication
-cd .local/my-publication
-npm install
-npm run dev
-```
-
-The tarball includes the compiled modules and migrations. `INKD_SITE_SOURCE` is only needed for an offline `add site`. Before a public release, verify that the matching GitHub tag (for example `v1.0.1`) serves the same Journal files used to pack the release. Test `npx inkd add site` from the installed tarball with `INKD_SITE_SOURCE` unset.
+The [quick start](#quick-start) builds a local archive with compiled modules and migrations. To check a tag after a GitHub release, check out that tag, run `npm ci` and run `INKD_RELEASE_TAG="$(git describe --tags --exact-match)" npm run test:package`. This exercises the installed package against the files hosted at the tag.
 
 In a checkout, `npm run check` checks TypeScript without writing files. Use `npm run mcp:check` for the agent connection check that installed projects run with `npx inkd check`.
 

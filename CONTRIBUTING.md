@@ -1,0 +1,34 @@
+# Contributing to Inkd
+
+## Make a change
+
+Start a short-lived branch from the latest `main`. Keep each pull request focused on one change.
+
+```sh
+git switch main
+git pull --ff-only
+git switch -c feat/scheduled-posts
+npm ci
+```
+
+Make commits as you work. Before opening a pull request, run `npm run check`, `npm test`, `npm run test:package` and `npm run build`. For Journal, also run `npm --prefix examples/journal ci`, then `npm --prefix examples/journal run check` and `npm --prefix examples/journal run build`.
+
+Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) title. GitHub uses it as the squash commit title on `main`. Leave the title intact when merging. Explain breaking changes and migration steps in the description.
+
+| Pull request title | Effect after the first release |
+| --- | --- |
+| `fix(reader): handle empty feeds` | Patch |
+| `feat: schedule posts` | Minor |
+| `feat(api)!: remove the legacy route` | Major |
+| `docs: clarify local setup` | No release on its own |
+
+Use `perf` for performance fixes and `revert` for reversions. Other accepted types are `build`, `chore`, `ci`, `refactor`, `style` and `test`. A breaking change takes precedence over the type. Leave version files and the changelog to the release workflow.
+
+## Release on GitHub
+
+1. CI checks the package on Node 24 and 26 and builds Journal on Node 24. After a successful push to `main`, [Release Please](https://github.com/googleapis/release-please) opens or updates a release PR. It groups changes into one version using the largest required bump.
+2. The first proposal is `1.0.1`. The version manifest starts empty. Review the proposed version, changelog, CMS and Journal files together. If GitHub asks for approval to run checks on a bot PR, review its diff and select **Approve workflows to run**.
+3. **Merging the release PR authorizes publication on GitHub.** Leave it open to wait for more changes. Keep the generated title, body and `autorelease: pending` label intact. After CI passes on `main`, the workflow tags the merge commit as `vX.Y.Z` and creates the GitHub Release. The workflow has no npm publishing step.
+4. The final job installs the package built from that tag and checks that `inkd add site` downloads the matching Journal files. If the download fails, rerun the failed job. Correct a bad release with a follow-up PR and a new version. Moving or deleting a tag would break existing installations.
+
+The repository requires squash merges and the `title`, `test (24)` and `test (26)` checks on `main`. GitHub Actions needs permission to create pull requests. Only the release job requests write access. Test jobs use read-only access.

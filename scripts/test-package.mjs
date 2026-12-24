@@ -100,7 +100,9 @@ try {
     join(dir, 'inkd.config.ts'),
     config.replace("project: 'journal',", "project: 'news', port: " + port + ", secondaryLanguage: 'fa',"),
   )
-  env.INKD_SITE_SOURCE = resolve('examples/journal')
+  // Only the post-release check should fetch Journal over the network.
+  if (process.env.INKD_RELEASE_TAG) assert.equal(process.env.INKD_RELEASE_TAG, 'v' + pack.version)
+  else env.INKD_SITE_SOURCE = resolve('examples/journal')
   cli('add', 'site')
   assert.match(read('site/reader.ts'), /\.\/contracts\/model/)
   assert.ok(!JSON.parse(read('site/package.json')).dependencies.inkd)

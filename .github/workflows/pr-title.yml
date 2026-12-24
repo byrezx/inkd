@@ -1,0 +1,22 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the squash commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|revert|docs|refactor|test|chore|build|ci|style)(\([a-zA-Z0-9_./-]+\))?!?: [^[:space:]].*$'
+          if ! [[ "$TITLE" =~ $pattern ]]; then
+            echo '::error::Use a Conventional Commit title such as "feat(reader): support pagination" or "fix!: remove the legacy option".'
+            exit 1
+          fi
