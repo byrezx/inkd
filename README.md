@@ -4,22 +4,47 @@
 
 Inkd gives your agents a shared editorial workflow over [MCP](https://modelcontextprotocol.io/specification/2026-07-28). Writers draft articles, reviewers check revisions, and publishers decide what goes live. Your website reads the published edition over HTTP. Editing a live story leaves the previous edition online until you publish again.
 
-Install Inkd from npm. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
+Install Inkd with npm. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
 
 [Quick start](#quick-start) · [Raw material](#start-from-raw-material) · [Use it in your app](#use-it-in-your-app) · [Cloudflare](#deploy-to-cloudflare) · [Agent access](#give-an-agent-write-access) · [Backups](#back-up-and-restore-content)
 
 ## Quick start
 
-You need Node.js 24.13 or newer and a browser that supports passkeys. Each new project pins its npm dependency to the exact version of the CLI that created it.
+You need Node.js 24.13 or newer and a browser that supports passkeys. To get started without a registry login, download the [latest release](https://github.com/byrezx/inkd/releases/latest) and check its SHA-256 checksum. Keep the archive with the project for future installs.
 
 ```sh
-npx inkd@latest init my-publication
+mkdir my-publication
+cd my-publication
+release=https://github.com/byrezx/inkd/releases/latest/download
+curl -fsSLO "$release/inkd.tgz"
+curl -fsSLO "$release/inkd.tgz.sha256"
+shasum -a 256 -c inkd.tgz.sha256 && npm install ./inkd.tgz
+npx --no-install inkd init
+npx --no-install inkd dev
+```
+
+For an existing app, skip the first two commands and run the rest in the app's root. Run the app and CMS in separate terminals.
+
+<details>
+<summary>Install from GitHub Packages</summary>
+
+<!-- github-packages-start -->
+GitHub requires [registry authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry) even for public npm packages. Sign in with your GitHub username and a classic personal access token with `read:packages` at the password prompt. Keep credentials out of the project.
+
+```sh
+npm login --scope=@byrezx --auth-type=legacy --registry=https://npm.pkg.github.com
+npx @byrezx/inkd@latest init my-publication
 cd my-publication
 npm install
 npm run dev
 ```
 
-For an existing app, run `npm install --save-exact inkd` in its root, then `npx inkd init` and `npx inkd dev`. This also replaces a GitHub tarball dependency when upgrading from v1.1.0. Run the app and CMS in separate terminals.
+For an existing app, sign in as above, run `npm install --save-exact @byrezx/inkd`, then `npx inkd init` and `npx inkd dev`.
+<!-- github-packages-end -->
+
+With this installation, use `@byrezx/inkd` in place of `inkd` in package imports below, for example `@byrezx/inkd/config`. The CLI command remains `inkd`.
+
+</details>
 
 <details>
 <summary>Build from a checkout instead</summary>

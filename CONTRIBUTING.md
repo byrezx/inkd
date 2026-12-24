@@ -44,3 +44,9 @@ npm publish --access public ./inkd.tgz
 ```
 
 Check `npm view inkd version dist.integrity` against the release, then test `npx inkd@latest init my-publication` and `npm install` in a fresh project. New projects require their exact CLI version on npm. The optional Journal download uses the corresponding GitHub tag.
+
+## Publish an existing release to GitHub Packages
+
+After approval, run **Publish to GitHub Packages** from the Actions tab on `main`. The workflow downloads the latest stable release and verifies its archive. It scopes the package, starter dependencies, imports and Cloudflare entrypoint to `@byrezx/inkd` in a temporary directory. It leaves the original release, CLI name and npmjs.org package unchanged.
+
+The workflow checks a fresh installation before it publishes. Only the publish job has `packages: write`. A separate job downloads the GitHub Packages copy with read-only permissions, compares its checksum and tests the CLI. For the first release, check the visibility under **Package settings**. GitHub requires authentication to install even public npm packages.
