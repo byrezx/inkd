@@ -3,6 +3,8 @@ import { guarded, recordOutput, listOutput } from './mcp-result.ts'
 import { registerAccess } from './access.ts'
 import { authoring, saveDraft, saveSource, saveStyle } from './authoring.ts'
 import { assign, assignment, inbox, queue } from './team.ts'
+import { validate, validation } from './validation.ts'
+import type { MediaBucket } from './media.ts'
 import { comparison, diff } from './diff.ts'
 import { apply, at, fieldPath, patch } from './fields.ts'
 import { McpServer } from '@modelcontextprotocol/server'
@@ -36,7 +38,7 @@ const writeKey = {
   ...key,
   base: z.number().int().nonnegative().describe('Expect this version, 0 to create'),
 }
-export function createServer(store: Store, agents: Agent[]) {
+export function createServer(store: Store, agents: Agent[], media?: { origin: string; bucket?: MediaBucket }) {
   const { language: primary, secondary } = store.languages
   const { style, draft, fromMarkdown, fromSource } = authoring[primary]
   const languageGuide =
@@ -156,6 +158,16 @@ export function createServer(store: Store, agents: Agent[]) {
       if (!row) throw new Problem('Not found')
       return { ...row, body: at(JSON.parse(row.body), path || []) }
     }),
+  )
+  server.registerTool(
+    'inkd_validate',
+    {
+      description: 'Check one saved revision for schema, publication dependencies, images and missing translations. No writes or external URL requests.',
+      inputSchema: validation,
+      outputSchema: recordOutput,
+      annotations: read,
+    },
+    guarded((a: z.infer<typeof validation>) => validate(store, a, media)),
   )
   server.registerTool(
     'inkd_diff',

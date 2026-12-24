@@ -1,3 +1,4 @@
+import type { MediaBucket } from './media.ts'
 import type { Languages } from '../contracts/languages.ts'
 import {
   createMcpHandler,
@@ -42,6 +43,7 @@ export async function handleMcp(
   db: Database,
   cfg: AccessConfig,
   languages: Languages,
+  bucket?: MediaBucket,
 ): Promise<Response> {
   const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
   if (request.method !== 'POST')
@@ -52,7 +54,7 @@ export async function handleMcp(
   // Never reuse a role-specific registry across requests. SQL write guards recheck grants at commit.
   const { agent, agents } = identity
   const { createServer } = await import('./mcp-server.ts')
-  const handler = createMcpHandler(() => createServer(new Store(db, agent, languages), agents), {
+  const handler = createMcpHandler(() => createServer(new Store(db, agent, languages), agents, { origin: cfg.origin, bucket }), {
     legacy: 'reject',
     maxRequestBodySize: 1_000_000,
     maxSubscriptions: 0,
