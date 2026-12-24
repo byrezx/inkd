@@ -56,7 +56,7 @@ if (command === 'init' && !extra.length) {
     private: true,
     type: 'module',
     scripts: { dev: 'inkd dev', start: 'inkd start', deploy: 'inkd deploy' },
-    dependencies: { inkd: release },
+    dependencies: { [manifest.name]: release },
     engines: manifest.engines,
   })
   const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
@@ -64,7 +64,7 @@ if (command === 'init' && !extra.length) {
   const config = findConfig(dir) ?? join(dir, pkg.type === 'module' ? 'inkd.config.ts' : 'inkd.config.mts')
   write(
     config,
-    `import { defineConfig } from 'inkd/config'
+    `import { defineConfig } from '${manifest.name}/config'
 
 export default defineConfig({
   project: 'journal',
@@ -86,7 +86,7 @@ export default defineConfig({
     readFileSync(join(root, 'AGENTS.md'), 'utf8')
       .replaceAll('npm run image -- ', 'npx inkd image ')
       .replaceAll('npm run ingest -- ', 'npx inkd ingest ')
-      .replace('[operator guide](README.md)', '[operator guide](node_modules/inkd/README.md)'),
+      .replace('[operator guide](README.md)', `[operator guide](node_modules/${manifest.name}/README.md)`),
   )
   write(join(dir, '.mcp.json'), {
     mcpServers: {
@@ -98,8 +98,8 @@ export default defineConfig({
   })
   if (created.length) console.log('Created', created.length, 'files in', dir)
   const install =
-    existing && !pkg.dependencies?.inkd && !pkg.devDependencies?.inkd
-      ? 'npm install --save-exact ' + (process.env.INKD_PACKAGE || 'inkd@' + manifest.version)
+    existing && !pkg.dependencies?.[manifest.name] && !pkg.devDependencies?.[manifest.name]
+      ? 'npm install --save-exact ' + (process.env.INKD_PACKAGE || manifest.name + '@' + manifest.version)
       : 'npm install'
   console.log(
     '\nNext steps\n' + (target ? '  cd ' + target + '\n' : '') + '  ' + install + '\n  npx inkd dev',
@@ -156,7 +156,7 @@ export default defineConfig({
   const config = findConfig('.') ?? 'inkd.config.ts'
   write(
     'cloudflare.config.ts',
-    `import { cloudflare } from 'inkd/cloudflare'
+    `import { cloudflare } from '${manifest.name}/cloudflare'
 import config from './${config}'
 
 export default cloudflare(config)

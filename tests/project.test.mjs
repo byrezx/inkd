@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { Script } from 'node:vm'
-import { createReader } from 'inkd'
-import { settings } from 'inkd/config'
+import { createReader } from 'inkd-cms'
+import { settings } from 'inkd-cms/config'
 import { cmsVersion } from '../dist/contracts/mcp.js'
 import { loadSite } from '../tools/site.mjs'
-import { publicationLanguages } from 'inkd/contracts/languages'
-import { publicJson } from 'inkd/contracts/model'
+import { publicationLanguages } from 'inkd-cms/contracts/languages'
+import { publicJson } from 'inkd-cms/contracts/model'
 import { textIn } from '../examples/journal/reader.ts'
 
 test('public translations include only enabled languages and Journal can fall back in either direction', async () => {
@@ -54,7 +54,7 @@ test('public reads, admin setup and MCP load only their own modules', async (t) 
     },
   })
   t.after(() => hooks.deregister())
-  const { createEngine } = await import('inkd/engine')
+  const { createEngine } = await import('inkd-cms/engine')
   const data = mkdtempSync(join(tmpdir(), 'inkd-admin-'))
   const origin = 'http://localhost:8791'
   const setupHash = createHash('sha256').update('test-code').digest('hex')

@@ -22,7 +22,8 @@ const run = (command, args, cwd = dir, options = {}) =>
   execFileSync(command, args, { cwd, env, encoding: 'utf8', timeout: 90000, ...options })
 const npm = (args, cwd) => run(process.execPath, [process.env.npm_execpath, ...args], cwd)
 const install = ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--prefer-offline']
-const cli = (...args) => run(process.execPath, ['node_modules/inkd/bin/inkd.mjs', ...args])
+const binary = 'node_modules/inkd-cms/bin/inkd.mjs'
+const cli = (...args) => run(process.execPath, [binary, ...args])
 const client = new Client({ name: 'package-test', version: '1' }, clientOptions())
 async function call(name, input = {}) {
   const result = await client.callTool({ name: 'inkd_' + name, arguments: input })
@@ -36,6 +37,7 @@ try {
     npm(['pack', '--ignore-scripts', '--json', '--pack-destination', root], process.cwd()),
   )
   const [pack] = Object.values(results)
+  assert.equal(pack.name, 'inkd-cms')
   assert.ok(
     !pack.files.some(({ path }) =>
       /^(src|tests|scripts)\/|^examples\/journal\/(?!starter\/)|\.(token|setup|recovery|sqlite.*)$/.test(path),
@@ -43,28 +45,34 @@ try {
   )
   console.log(pack.filename, pack.size, 'bytes')
   run(process.execPath, [resolve('bin/inkd.mjs'), 'init', 'from-registry'], root)
-  assert.equal(
-    JSON.parse(readFileSync(join(root, 'from-registry/package.json'), 'utf8')).dependencies.inkd,
-    pack.version,
-  )
+  const starter = join(root, 'from-registry')
+  const dependencies = JSON.parse(readFileSync(join(starter, 'package.json'), 'utf8')).dependencies
+  assert.deepEqual(dependencies, { 'inkd-cms': pack.version })
+  assert.match(readFileSync(join(starter, 'inkd.config.ts'), 'utf8'), /from 'inkd-cms\/config'/)
+  const host = mkdtempSync(join(root, 'app-'))
+  writeFileSync(join(host, 'package.json'), '{"private":true}')
+  const instructions = run(process.execPath, [resolve('bin/inkd.mjs'), 'init'], host)
+  assert.ok(instructions.includes('npm install --save-exact inkd-cms@' + pack.version))
   env.INKD_PACKAGE = 'file:' + join(root, pack.filename)
   writeFileSync(join(root, 'package.json'), '{"private":true}')
   npm([...install, env.INKD_PACKAGE], root)
-  run(process.execPath, ['node_modules/inkd/bin/inkd.mjs', 'init', 'news'], root)
+  run(process.execPath, [binary, 'init', 'news'], root)
   npm(install)
   assert.equal(cli('--version').trim(), pack.version)
+  assert.equal(run('npx', ['--no-install', 'inkd', '--version']).trim(), pack.version)
+  assert.ok(read('AGENTS.md').includes('node_modules/inkd-cms/README.md'))
   for (const name of ['cf', 'vite', '@cloudflare/workers-types', 'typescript'])
     assert.ok(!existsSync(join(dir, 'node_modules', name)), 'Unexpected runtime dependency: ' + name)
   // Resolve the installed declarations in a consumer without the checkout's ambient types.
   writeFileSync(
     join(dir, 'consumer.ts'),
-    `import { createReader } from 'inkd'
-    import { createReader as namedReader } from 'inkd/client'
-    import { defineConfig } from 'inkd/config'
-    import { createEngine } from 'inkd/engine'
-    import { ingest } from 'inkd/ingest'
-    import worker from 'inkd/worker'
-    import type { Story, Local } from 'inkd/contracts/model'
+    `import { createReader } from 'inkd-cms'
+    import { createReader as namedReader } from 'inkd-cms/client'
+    import { defineConfig } from 'inkd-cms/config'
+    import { createEngine } from 'inkd-cms/engine'
+    import { ingest } from 'inkd-cms/ingest'
+    import worker from 'inkd-cms/worker'
+    import type { Story, Local } from 'inkd-cms/contracts/model'
     const reader: ReturnType<typeof namedReader> = createReader({ origin: 'https://example.org' })
     const edition = await reader.post('sample')
     const post: Story | undefined = edition?.post
@@ -96,7 +104,7 @@ try {
     resolve('node_modules/typescript/bin/tsc'),
     '--strict', '--noEmit', '--module', 'NodeNext', '--target', 'ES2023', 'consumer.ts',
   ])
-  assert.throws(() => run(process.execPath, ['node_modules/inkd/bin/inkd.mjs', 'doctor'],
+  assert.throws(() => run(process.execPath, [binary, 'doctor'],
     dir, { stdio: 'pipe' }), (error) => error.stderr.includes('FAIL database'))
   assert.ok(!existsSync(join(dir, '.data')))
   const config = read('inkd.config.ts')
@@ -109,7 +117,7 @@ try {
   assert.match(ignore, /^\*\.sqlite\*$/m)
   cli('add', 'reader', 'frontend')
   const module = read('frontend/inkd-reader.mjs')
-  assert.equal(module, read('node_modules/inkd/dist/src/client.js'))
+  assert.equal(module, read('node_modules/inkd-cms/dist/src/client.js'))
   assert.doesNotMatch(module, /\bimport\b/)
   assert.ok(!existsSync(join(dir, 'frontend/package.json')))
   writeFileSync(join(dir, 'frontend/inkd-reader.mjs'), '// custom\n' + module)
@@ -125,7 +133,7 @@ try {
   assert.equal(read('frontend/.gitignore').split('\n').filter(line => line === '*.sqlite*').length, 1)
   assert.equal(read('frontend/package.json'), commonJS)
   assert.ok(existsSync(join(existing, 'inkd.config.mts')))
-  run(process.execPath, ['../node_modules/inkd/bin/inkd.mjs', 'add', 'cloudflare'], existing)
+  run(process.execPath, ['../' + binary, 'add', 'cloudflare'], existing)
   assert.match(read('frontend/cloudflare.config.ts'), /inkd\.config\.mts/)
   run(process.execPath, ['inkd.config.mts'], existing)
   const portProbe = createServer().listen(0, '127.0.0.1')
@@ -141,7 +149,7 @@ try {
   else env.INKD_SITE_SOURCE = resolve('examples/journal')
   cli('add', 'site')
   assert.match(read('site/reader.ts'), /\.\/contracts\/model/)
-  assert.ok(!JSON.parse(read('site/package.json')).dependencies.inkd)
+  assert.ok(!JSON.parse(read('site/package.json')).dependencies[pack.name])
   assert.ok(existsSync(join(dir, 'site/contracts/languages.js')))
   assert.ok(existsSync(join(dir, 'site/contracts/model.d.ts')))
   assert.ok(existsSync(join(dir, 'site/contracts/model.js')))
@@ -149,10 +157,10 @@ try {
   assert.ok(existsSync(join(dir, 'site/public/ridge.webp')))
   assert.ok(!existsSync(join(dir, 'site/node_modules')))
   cli('add', 'cloudflare')
-  assert.match(read('cloudflare.config.ts'), /inkd\/cloudflare/)
+  assert.match(read('cloudflare.config.ts'), /inkd-cms\/cloudflare/)
   assert.match(read('site/site.config.ts'), /"project": "news"/)
   assert.match(read('site/site.config.ts'), new RegExp('127.0.0.1:' + port))
-  server = spawn(process.execPath, ['node_modules/inkd/bin/inkd.mjs', 'dev'], {
+  server = spawn(process.execPath, [binary, 'dev'], {
     cwd: dir,
     env,
     stdio: ['ignore', 'pipe', 'inherit'],
@@ -188,7 +196,7 @@ try {
     ])
       db.prepare(
         "INSERT INTO journal(project,kind,id,version,state,live,body,actor,action) VALUES ('news',?,?,1,'live',1,?,'fixture','publish')",
-      ).run(kind, id, read('node_modules/inkd/examples/journal/starter/' + id + '.json'))
+      ).run(kind, id, read('node_modules/inkd-cms/examples/journal/starter/' + id + '.json'))
   } finally {
     db.close()
   }
@@ -217,7 +225,7 @@ try {
   assert.equal(template.id, 'journal')
   const current = await call('read', { kind: 'template', id: template.id })
   assert.equal(current.version, current.live)
-  const design = JSON.parse(read('node_modules/inkd/examples/observatory.json'))
+  const design = JSON.parse(read('node_modules/inkd-cms/examples/observatory.json'))
   const proposal = await call('style', { ...design, preview: true })
   assert.equal(proposal.body.hero, 'split')
   assert.equal((await call('find', { kind: 'template' })).length, 1)
@@ -252,10 +260,10 @@ try {
   assert.equal((await call('transition', { ...key, base: 2, action: 'submit' })).state, 'review')
   const check = `
     import assert from 'node:assert/strict'
-    import { createReader } from 'inkd'
+    import { createReader } from 'inkd-cms'
     import { createReader as standalone } from './frontend/inkd-reader.mjs'
-    import { ingest } from 'inkd/ingest'
-    import { createEngine } from 'inkd/engine'
+    import { ingest } from 'inkd-cms/ingest'
+    import { createEngine } from 'inkd-cms/engine'
     const reader = createReader({origin:'${origin}', project:'news'})
     assert.equal(await reader.post('field-notes'),null)
     assert.equal((await reader.posts()).length,1)

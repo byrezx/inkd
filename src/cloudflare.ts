@@ -7,7 +7,7 @@ export function cloudflare(config: InkdConfig) {
   return defineConfig({
     worker: defineWorker({
       name: env.INKD_ENGINE_NAME!,
-      entrypoint: 'inkd/worker',
+      entrypoint: 'inkd-cms/worker',
       compatibilityDate: '2026-12-17',
       compatibilityFlags: ['nodejs_compat'],
       triggers: [triggers.scheduled({ schedule: '* * * * *' })],
