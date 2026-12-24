@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { settings } from '@publication'
 import type { LiveEdition, StreamHead, Identity } from '../../../../contracts/live'
-import { readRoutes, type Edition, type Listing } from '../../reader'
+import { readRoutes, textIn, type Edition, type Listing } from '../../reader'
 import { liveCover } from '../../components/LiveArt'
 import { LiveBlog, LiveIndex } from '../../components/LiveBlog'
 import { Preview } from '../../components/Preview'
@@ -37,8 +37,8 @@ const resolvePage = cache(async (lang: 'en' | 'fa', slug?: string, stream?: stri
       const initial = await read<LiveEdition>('/streams/' + stream)
       const identity = { ...(await brand(initial.head)), routes }
       return {
-        title: initial.head.title[lang] + ' · ' + identity.brand[lang],
-        description: initial.head.description[lang],
+        title: textIn(initial.head.title, lang) + ' · ' + textIn(identity.brand, lang),
+        description: textIn(initial.head.description, lang),
         path: '/live/' + stream,
         cover: liveCover(initial.head, lang),
         content: (
@@ -55,7 +55,7 @@ const resolvePage = cache(async (lang: 'en' | 'fa', slug?: string, stream?: stri
     const initial = await read<StreamHead[]>('/streams')
     const identity = { ...(await brand(initial[0])), routes }
     return {
-      title: (fa ? 'پوشش زنده' : 'Live coverage') + ' · ' + identity.brand[lang],
+      title: (fa ? 'پوشش زنده' : 'Live coverage') + ' · ' + textIn(identity.brand, lang),
       path: '/live',
       content: <LiveIndex lang={lang} initial={initial} identity={identity} bilingual={bilingual} />,
     }
@@ -91,12 +91,12 @@ const resolvePage = cache(async (lang: 'en' | 'fa', slug?: string, stream?: stri
     ? (theme.about?.title[lang] ?? (fa ? 'درباره' : 'About'))
     : archive
       ? (theme.archive?.title[lang] ?? (fa ? 'نوشته‌ها' : 'Stories'))
-      : post.title[lang]
+      : textIn(post.title, lang)
   return {
     title: about
-      ? (fa ? 'درباره' : 'About') + ' | ' + theme.brand[lang]
-      : title + ' | ' + theme.brand[lang],
-    description: archive || about ? theme.description[lang] : post.deck[lang],
+      ? (fa ? 'درباره' : 'About') + ' | ' + textIn(theme.brand, lang)
+      : title + ' | ' + textIn(theme.brand, lang),
+    description: textIn(archive || about ? theme.description : post.deck, lang),
     path: '/' + activePath,
     content: (
       <Reader

@@ -10,6 +10,27 @@ import { createReader } from 'inkd'
 import { settings } from 'inkd/config'
 import { cmsVersion } from '../dist/contracts/mcp.js'
 import { loadSite } from '../tools/site.mjs'
+import { publicationLanguages } from 'inkd/contracts/languages'
+import { publicJson } from 'inkd/contracts/model'
+import { textIn } from '../examples/journal/reader.ts'
+
+test('public translations include only enabled languages and Journal can fall back in either direction', async () => {
+  const fields = { title: { en: 'Title', fa: 'عنوان' }, blocks: [{ copy: { en: 'Hello' } }] }
+  const read = (primary, secondary) => publicJson(fields, {}, publicationLanguages({
+    INKD_LANGUAGE: primary, INKD_SECONDARY_LANGUAGE: secondary,
+  })).json()
+  const en = await read('en')
+  const fa = await read('fa')
+  assert.deepEqual(en.title, { en: 'Title' })
+  assert.deepEqual(fa.title, { fa: 'عنوان' })
+  assert.equal(textIn(en.title, 'fa'), 'Title')
+  assert.equal(textIn(fa.title, 'en'), 'عنوان')
+  const both = await read('en', 'fa')
+  assert.deepEqual(both.title, fields.title)
+  assert.equal(textIn(both.title, 'fa'), 'عنوان')
+  assert.deepEqual(both.blocks[0].copy, { en: 'Hello', fa: 'Hello' })
+  assert.equal(textIn({ en: '', fa: 'متن' }, 'en'), '')
+})
 
 test('Inkd, MCP and Journal agree on the version used for release tags', () => {
   const read = (file) => JSON.parse(readFileSync(new URL('../' + file, import.meta.url), 'utf8'))

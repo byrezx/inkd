@@ -28,11 +28,13 @@ export const translated = (field: z.ZodString, primary: Language) =>
     ? z.strictObject({ fa: field, en: field.optional() })
     : z.strictObject({ en: field, fa: field.optional() })
 
-// Only the public reader sees fallback values. Editors can distinguish missing translations.
+// A single-language edition omits the other key, even if the draft includes it.
+// Public responses always contain at least one of the two languages.
+export type Local = { en: string; fa?: string } | { fa: string; en?: string }
 export type EditionFields<T> = T extends { en: string } | { fa: string }
   ? keyof T extends 'en' | 'fa'
-    ? Record<Language, string>
-    : T & { en: string; fa?: string }
+    ? Local
+    : Omit<T, Language | 'noteEn'> & Local & Partial<Pick<T, 'noteEn' & keyof T>>
   : T extends object
     ? { [K in keyof T]: EditionFields<T[K]> }
     : T
@@ -333,7 +335,7 @@ function createContracts(primary: Language) {
 }
 
 export const contracts = { en: createContracts('en'), fa: createContracts('fa') }
-const { localized, models, sequence, chart } = contracts.en
+const { models, sequence, chart } = contracts.en
 const { post, template, dataset } = models
 export const editorialState = z.enum(['draft', 'review', 'approved', 'live', 'archived'])
 export const transitions = z.enum(['submit', 'approve', 'publish', 'archive'])
@@ -342,7 +344,6 @@ export type Transition = z.infer<typeof transitions>
 
 export const kind = z.enum(['post', 'template', 'dataset', 'routes'])
 export type Kind = z.infer<typeof kind>
-export type Local = EditionFields<z.infer<typeof localized>>
 export type Lang = Language
 export type Story = EditionFields<z.infer<typeof post>>
 export type Theme = EditionFields<z.infer<typeof template>>

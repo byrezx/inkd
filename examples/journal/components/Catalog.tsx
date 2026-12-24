@@ -14,7 +14,7 @@ import {
   List,
 } from 'lucide-react'
 import type { Lang, Theme } from '../../../contracts/model'
-import { date, number, wordFit, type Listing } from '../reader'
+import { textIn, date, number, wordFit, type Listing } from '../reader'
 
 type Props = { lang: Lang; posts: Listing[]; theme: Theme; savedOnly: boolean; reset: () => void }
 export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
@@ -48,7 +48,7 @@ export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
       <button
         className="icon"
         aria-pressed={pinned}
-        aria-label={label + ' · ' + post.title[lang]}
+        aria-label={label + ' · ' + textIn(post.title, lang)}
         title={label}
         onClick={() => {
           writePreference(storageKey(post.id), pinned ? '0' : '1')
@@ -78,13 +78,13 @@ export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
                 <path d="M12 0v24M0 12h24M3.5 3.5l17 17M3.5 20.5l17-17" />
               </svg>
               {t('برگزیده', 'Featured')}
-              <span>{feature.category[lang]}</span>
+              <span>{textIn(feature.category, lang)}</span>
             </div>
-            <h1 dir={direction(feature.title[lang])} style={wordFit(feature.title[lang])}>
-              <a href={'/' + lang + '/' + feature.id}>{feature.title[lang]}</a>
+            <h1 dir={direction(textIn(feature.title, lang))} style={wordFit(textIn(feature.title, lang))}>
+              <a href={'/' + lang + '/' + feature.id}>{textIn(feature.title, lang)}</a>
             </h1>
-            <p dir={direction(feature.summary?.[lang] || feature.deck[lang])}>
-              {feature.summary?.[lang] || feature.deck[lang]}
+            <p dir={direction(feature.summary?.[lang] || textIn(feature.deck, lang))}>
+              {feature.summary?.[lang] || textIn(feature.deck, lang)}
             </p>
             <div className="leadMeta">
               <time dateTime={feature.date}>{date(feature.date, lang)}</time>
@@ -153,15 +153,15 @@ export function Catalog({ lang, posts, theme, savedOnly, reset }: Props) {
               </div>
             )}
             <div className="topic">
-              <span>{p.category[lang]}</span>
+              <span>{textIn(p.category, lang)}</span>
               <time dateTime={p.date}>{date(p.date, lang)}</time>
             </div>
-            <h2 dir={direction(p.title[lang])}>
-              <a href={'/' + lang + '/' + p.id}>{p.title[lang].replaceAll('-', '‑')}</a>
+            <h2 dir={direction(textIn(p.title, lang))}>
+              <a href={'/' + lang + '/' + p.id}>{textIn(p.title, lang).replaceAll('-', '‑')}</a>
             </h2>
             {view === 'grid' && (
-              <p dir={direction(p.summary?.[lang] || p.deck[lang])}>
-                {p.summary?.[lang] || p.deck[lang]}
+              <p dir={direction(p.summary?.[lang] || textIn(p.deck, lang))}>
+                {p.summary?.[lang] || textIn(p.deck, lang)}
               </p>
             )}
             <div className="cardTools">

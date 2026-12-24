@@ -12,11 +12,10 @@ import {
   Move3d,
 } from 'lucide-react'
 import type { Network, Lang } from '../../../contracts/model'
-import { normalize, number } from '../reader'
+import { nodeName as name, normalize, number, textIn } from '../reader'
 
 type Node = Network['nodes'][number]
 type Point = Node & { x: number; y: number; z: number; r: number }
-const name = (n: Node, lang: Lang) => (lang === 'fa' ? (n.fa ?? n.n ?? n.en) : n.en)
 function coordinates(data: Network) {
   // Start each community around its own center, then separate close neighbors in 3D.
   const groups = Object.keys(data.sections)
@@ -328,7 +327,7 @@ export function Explorer({
           <option value="">{t('همه ارتباط‌ها', 'All links')}</option>
           {Object.entries(data.kinds).map(([k, v]) => (
             <option key={k} value={k}>
-              {v[lang]}
+              {textIn(v, lang)}
             </option>
           ))}
         </select>
@@ -340,7 +339,7 @@ export function Explorer({
           <option value="">{t('همه گروه‌ها', 'All groups')}</option>
           {Object.entries(data.sections).map(([k, v]) => (
             <option key={k} value={k}>
-              {v[lang]}
+              {textIn(v, lang)}
             </option>
           ))}
         </select>
@@ -415,7 +414,7 @@ export function Explorer({
                     <button className="nodeRow" key={i} onClick={() => choose(other.id)}>
                       <b>{name(other, lang)}</b>
                       <small>
-                        {data.kinds[e.k][lang]} · {fa ? (e.fa ?? e.l ?? e.en) : e.en}
+                        {textIn(data.kinds[e.k], lang)} · {fa ? (e.fa ?? e.l ?? e.en) : textIn(e, lang)}
                       </small>
                       {e.y0 && (
                         <small>
@@ -431,7 +430,7 @@ export function Explorer({
               results.map((n) => (
                 <button key={n.id} className="nodeRow" onClick={() => choose(n.id)}>
                   <b>{name(n, lang)}</b>
-                  <small>{data.sections[n.sec][lang]}</small>
+                  <small>{textIn(data.sections[n.sec], lang)}</small>
                 </button>
               ))
             ) : (

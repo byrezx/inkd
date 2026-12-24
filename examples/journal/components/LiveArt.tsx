@@ -1,5 +1,6 @@
 import type { StreamHead } from '../../../contracts/live'
 import type { Lang } from '../../../contracts/model'
+import { textIn } from '../reader'
 
 function Signal() {
   return (
@@ -20,7 +21,7 @@ function Signal() {
 }
 
 export function liveCover(head: StreamHead, lang: Lang) {
-  if (head.cover) return { src: head.cover.src, alt: head.cover.alt[lang] }
+  if (head.cover) return { src: head.cover.src, alt: textIn(head.cover.alt, lang) }
   if (head.illustration !== 'observatory') return
   return {
     src: '/ridge.webp',

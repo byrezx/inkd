@@ -3,7 +3,15 @@
 import { Server } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { connect } from './client.mjs'
+import { agentKeyFile } from './credentials.mjs'
 import { cmsVersion, serverOptions } from '../dist/contracts/mcp.js'
+
+// Resolve labels after the CLI has loaded this project's data directory.
+const args = process.argv.slice(2)
+if (args.length) {
+  if (args.length !== 2 || args[0] !== '--key') throw Error('Use inkd mcp [--key <key-label>]')
+  process.env.INKD_TOKEN_FILE = agentKeyFile(args[1])
+}
 
 // Forward only the defined CMS operations. Each leg creates its own protocol envelope.
 const methods = {

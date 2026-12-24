@@ -4,22 +4,22 @@
 
 Inkd gives your agents a shared editorial workflow over [MCP](https://modelcontextprotocol.io/specification/2026-07-28). Writers draft articles, reviewers check revisions, and publishers decide what goes live. Your website reads the published edition over HTTP. Editing a live story leaves the previous edition online until you publish again.
 
-Inkd is available from GitHub. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
+Install Inkd from npm. Your project holds a config file and your content, and Inkd supplies the server, the MCP tools and the commands. Run it on your computer, on your own server, or on one Cloudflare Worker with one D1 database.
 
 [Quick start](#quick-start) · [Raw material](#start-from-raw-material) · [Use it in your app](#use-it-in-your-app) · [Cloudflare](#deploy-to-cloudflare) · [Agent access](#give-an-agent-write-access) · [Backups](#back-up-and-restore-content)
 
 ## Quick start
 
-You need Node.js 24.13 or newer and a browser that supports passkeys. Starting with v1.1.0, install directly from [GitHub Releases](https://github.com/byrezx/inkd/releases). Each new project pins its dependency to the version that created it. npm downloads the dependencies. Inkd itself comes from GitHub.
+You need Node.js 24.13 or newer and a browser that supports passkeys. Each new project pins its npm dependency to the exact version of the CLI that created it.
 
 ```sh
-npx --yes https://github.com/byrezx/inkd/releases/latest/download/inkd.tgz init my-publication
+npx inkd@latest init my-publication
 cd my-publication
 npm install
 npm run dev
 ```
 
-For an existing app, run `npm install https://github.com/byrezx/inkd/releases/download/v1.1.0/inkd.tgz` in its root, then `npx inkd init` and `npx inkd dev`. Choose a specific release for reproducible installs.
+For an existing app, run `npm install --save-exact inkd` in its root, then `npx inkd init` and `npx inkd dev`. This also replaces a GitHub tarball dependency when upgrading from v1.1.0. Run the app and CMS in separate terminals.
 
 <details>
 <summary>Build from a checkout instead</summary>
@@ -116,6 +116,8 @@ export default defineConfig({
 
 Choose the project and primary language before creating content. The admin interface stays in English for every publication. For a custom port set `port` in the config, or set `INKD_ENGINE_PORT` in both the server and client environments. Inkd also accepts `inkd.config.mjs` and `inkd.config.js`. Keep `.data` private. It holds the database and access files.
 
+If you change `data` or set `INKD_DATA`, keep the new directory private. Run `npx inkd init` again after upgrading to add missing Git exclusions for SQLite files and check that Git has no database files already tracked. A new `.mcp.json` uses `inkd mcp --key writer` to find the key in the configured directory. Existing MCP files are preserved. For older projects, update the `INKD_TOKEN_FILE` path or remove it and append `"--key", "writer"` to the MCP command arguments.
+
 ## Start from raw material
 
 An agent can send HTML, plain text, Markdown, CSV, TSV or JSON records to `inkd_ingest`. Supply the actual material in `content`. The optional HTTPS `source` credits the original and resolves relative links. Inkd never fetches the page.
@@ -181,7 +183,11 @@ const inkd = createReader({
 
 const stories = await inkd.posts()
 const story = await inkd.post('hello-world') // null if it is not published
+const title = story?.post.title
+const heading = title?.en ?? title?.fa
 ```
+
+Only configured languages appear in localized fields. A single-language publication returns one key, either `en` or `fa`. A bilingual publication supplies both keys and falls back to the primary text for missing translations.
 
 `inkd/contracts/model` exports the content types. To run the CMS inside your own Node server, use the engine. It takes a standard `Request` and returns a `Response`. The engine loads passkey verification, MCP handling and source conversion on demand.
 
@@ -412,7 +418,7 @@ npm run build:node && npm start
 
 Run `npm test` for parser, reader and configuration tests. Run `npm run test:package` to pack the release, install it in a temporary directory, start SQLite, and exercise the generated HTTP and stdio clients against disposable fixtures. Run `npm run build` for the Worker. Check the optional frontend with `npm --prefix examples/journal ci`, `npm --prefix examples/journal run check` and `npm --prefix examples/journal run build`.
 
-The [quick start](#quick-start) builds a local archive with compiled modules and migrations. To check a tag after a GitHub release, check out that tag, run `npm ci` and run `INKD_RELEASE_TAG="$(git describe --tags --exact-match)" npm run test:package`. This exercises the installed package against the files hosted at the tag.
+The checkout instructions in [Quick start](#quick-start) build a local archive with compiled modules and migrations. To check a tag after a GitHub release, check out that tag, run `npm ci` and run `INKD_RELEASE_TAG="$(git describe --tags --exact-match)" npm run test:package`. This exercises the installed package against the files hosted at the tag.
 
 In a checkout, `npm run check` checks TypeScript without writing files. Use `npm run mcp:check` for the agent connection check that installed projects run with `npx inkd check`.
 

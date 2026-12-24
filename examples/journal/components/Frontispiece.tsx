@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ChevronLeft, ChevronRight, X, ScanLine } from 'lucide-react'
 import type { Story, Lang } from '../../../contracts/model'
 import { MotionLayer } from './motion/MotionLayer'
-import { authorLine, date, number } from '../reader'
+import { textIn, authorLine, date, number } from '../reader'
 
 export function Frontispiece({
   post,
@@ -30,7 +30,7 @@ export function Frontispiece({
   const stop = current === null ? undefined : points[current]
   const exploring = !!stop
   const direction = useDirection(lang)
-  const heading = post.title[lang].replaceAll('-', '‑')
+  const heading = textIn(post.title, lang).replaceAll('-', '‑')
   const change = (dir: number) => setCurrent((i) => ((i ?? 0) + points.length + dir) % points.length)
   useEffect(() => {
     if (!exploring) return
@@ -56,7 +56,7 @@ export function Frontispiece({
     <div ref={bar} className={'frontispiece' + (exploring ? ' exploring' : '')}>
       <picture>
         {mobile && <source media="(max-aspect-ratio: 1/1)" srcSet={mobile} />}
-        <img src={cover} alt={post.alt[lang]} fetchPriority="high" width={1860} height={846} />
+        <img src={cover} alt={textIn(post.alt, lang)} fetchPriority="high" width={1860} height={846} />
       </picture>
       {mobile && (
         <div
@@ -68,7 +68,7 @@ export function Frontispiece({
       {motion && <MotionLayer config={motion} lang={lang} blocked={dialogOpen} />}
       <div className="coverType" inert={exploring}>
         <div className="dateline">
-          <strong>{post.category[lang]}</strong>
+          <strong>{textIn(post.category, lang)}</strong>
           <i />
           <time dateTime={post.date}>{date(post.date, lang)}</time>
         </div>
@@ -91,7 +91,7 @@ export function Frontispiece({
             {points.map((p, i) => (
               <button
                 key={i}
-                aria-label={p.label[lang]}
+                aria-label={textIn(p.label, lang)}
                 aria-pressed={i === current}
                 onClick={() => setCurrent(i)}
                 style={{ '--x': p.position[0] + '%', '--y': p.position[1] + '%' } as CSSProperties}
@@ -113,8 +113,8 @@ export function Frontispiece({
               </button>
             </div>
             <div aria-live="polite">
-              <h2>{stop.label[lang]}</h2>
-              <p>{stop.copy[lang]}</p>
+              <h2>{textIn(stop.label, lang)}</h2>
+              <p>{textIn(stop.copy, lang)}</p>
             </div>
             <a className="begin" href={'#block-' + stop.block} onClick={() => setCurrent(null)}>
               {t('خواندن این بخش', post.englishBrief ? 'Read section in Persian' : 'Read section')}

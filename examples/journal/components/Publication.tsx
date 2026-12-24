@@ -1,7 +1,7 @@
 import { useDirection } from './Design'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, X } from 'lucide-react'
-import { authorNames, type Listing } from '../reader'
+import { textIn, authorNames, type Listing } from '../reader'
 import type { Lang, Theme } from '../../../contracts/model'
 
 export function Drawer({
@@ -83,10 +83,10 @@ export function About({
       <div className="aboutIntro">
         <div>
           <div className="sectionLabel">{fa ? 'دربارهٔ نشریه' : 'About the publication'}</div>
-          <h1 dir={direction(about?.title[lang] ?? theme.brand[lang])}>
-            {about?.title[lang] ?? theme.brand[lang]}
+          <h1 dir={direction(about?.title[lang] ?? textIn(theme.brand, lang))}>
+            {about?.title[lang] ?? textIn(theme.brand, lang)}
           </h1>
-          <p dir={direction(theme.description[lang])}>{theme.description[lang]}</p>
+          <p dir={direction(textIn(theme.description, lang))}>{textIn(theme.description, lang)}</p>
           <a href={'/' + lang + '/' + archive}>
             {fa ? 'مرور نوشته‌ها' : 'Explore stories'}
             <Arrow size={19} />
@@ -98,8 +98,8 @@ export function About({
       </div>
       {about?.sections.map(({ heading, copy }, i) => (
         <section className="aboutRow" key={i}>
-          <h2 dir={direction(heading[lang])}>{heading[lang]}</h2>
-          <p dir={direction(copy[lang])}>{copy[lang]}</p>
+          <h2 dir={direction(textIn(heading, lang))}>{textIn(heading, lang)}</h2>
+          <p dir={direction(textIn(copy, lang))}>{textIn(copy, lang)}</p>
         </section>
       ))}
       {theme.showAuthor && authors.length > 0 && (

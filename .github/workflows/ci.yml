@@ -26,6 +26,8 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             examples/journal/package-lock.json
+      - name: Test npm 11 on Node 24 and npm 12 on Node 26
+        run: npm install --global --ignore-scripts --no-audit --no-fund npm@${{ matrix.node == 24 && '11.19.0' || '12.2.3' }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
       - run: npm test
