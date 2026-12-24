@@ -10,7 +10,19 @@ Inkd is available from GitHub. Your project holds a config file and your content
 
 ## Quick start
 
-You need Git, Node.js 24.13 or newer and a browser that supports passkeys. Inkd hasn't been published to the npm registry yet. Build the package from source and keep the resulting archive in your project.
+You need Node.js 24.13 or newer and a browser that supports passkeys. Starting with v1.1.0, install directly from [GitHub Releases](https://github.com/byrezx/inkd/releases). Each new project pins its dependency to the version that created it. npm downloads the dependencies. Inkd itself comes from GitHub.
+
+```sh
+npx --yes https://github.com/byrezx/inkd/releases/latest/download/inkd.tgz init my-publication
+cd my-publication
+npm install
+npm run dev
+```
+
+For an existing app, run `npm install https://github.com/byrezx/inkd/releases/download/v1.1.0/inkd.tgz` in its root, then `npx inkd init` and `npx inkd dev`. Choose a specific release for reproducible installs.
+
+<details>
+<summary>Build from a checkout instead</summary>
 
 ```sh
 git clone https://github.com/byrezx/inkd.git
@@ -33,6 +45,8 @@ npm install "./$archive"
 npx inkd init
 npx inkd dev
 ```
+
+</details>
 
 A site that only reads published content can [use the standalone reader](#use-it-in-your-app) without installing Inkd in the frontend.
 
@@ -58,13 +72,13 @@ A new project includes `.mcp.json` and `AGENTS.md`, so an MCP client opened in t
 The optional [Journal website](https://github.com/byrezx/inkd/blob/main/examples/journal/README.md) and its frontend dependencies stay out of the core install. To use Journal, run these commands in a second terminal.
 
 ```sh
-INKD_SITE_SOURCE=../inkd/examples/journal npx inkd add site
+npx inkd add site
 cd site
 npm install
 npm run dev
 ```
 
-The command above uses the same checkout that built the package. For a [tagged release](https://github.com/byrezx/inkd/releases), you can omit `INKD_SITE_SOURCE` to download Journal from the matching GitHub tag. In both cases Inkd verifies SHA-256 hashes before writing the files. Journal gets the public types and language helper directly, so it can build independently of the CMS. The generated `site.config.ts` contains the public CMS address, project and languages. To target the configured Worker, use `npx inkd add site --remote`. If you change these settings later, update the website's config or environment too.
+The command downloads Journal from the matching GitHub tag. For a source build, run `INKD_SITE_SOURCE=../inkd/examples/journal npx inkd add site` to use the same checkout. In both cases Inkd verifies SHA-256 hashes before writing the files. Journal gets the public types and language helper directly, so it can build independently of the CMS. The generated `site.config.ts` contains the public CMS address, project and languages. To target the configured Worker, use `npx inkd add site --remote`. If you change these settings later, update the website's config or environment too.
 
 ### Commands
 

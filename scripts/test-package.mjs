@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -40,6 +40,11 @@ try {
     ),
   )
   console.log(pack.filename, pack.size, 'bytes')
+  run(process.execPath, [resolve('bin/inkd.mjs'), 'init', 'from-tag'], root)
+  assert.equal(
+    JSON.parse(readFileSync(join(root, 'from-tag/package.json'), 'utf8')).dependencies.inkd,
+    'https://github.com/byrezx/inkd/releases/download/v' + pack.version + '/inkd.tgz',
+  )
   env.INKD_PACKAGE = 'file:' + join(root, pack.filename)
   writeFileSync(join(root, 'package.json'), '{"private":true}')
   npm([...install, env.INKD_PACKAGE], root)
@@ -214,6 +219,12 @@ try {
     finally { engine.close() }
   `
   run(process.execPath, ['--input-type=module', '-e', check])
+  if (process.env.INKD_RELEASE_TAG && process.env.INKD_RELEASE_DIR) {
+    const dir = process.env.INKD_RELEASE_DIR
+    const digest = createHash('sha256').update(readFileSync(join(root, pack.filename))).digest('hex')
+    copyFileSync(join(root, pack.filename), join(dir, 'inkd.tgz'))
+    writeFileSync(join(dir, 'inkd.tgz.sha256'), digest + '  inkd.tgz\n')
+  }
   console.log(
     'Passed clean install, TypeScript imports, scaffolding, SQLite, HTTP, stdio, design, ingest, review and public reader.',
   )

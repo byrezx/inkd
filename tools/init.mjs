@@ -28,8 +28,9 @@ worker.json
 *.inkd.jsonl
 .DS_Store
 `
-// INKD_PACKAGE lets a checkout or tarball stand in for the published release.
-const release = process.env.INKD_PACKAGE || '^' + manifest.version
+// Pin new projects to the tested archive that supplied this CLI, even when started via "latest".
+const release = process.env.INKD_PACKAGE ||
+  'https://github.com/byrezx/inkd/releases/download/v' + manifest.version + '/inkd.tgz'
 const findConfig = (dir) =>
   ['ts', 'mts', 'mjs', 'js'].map((ext) => join(dir, 'inkd.config.' + ext)).find(existsSync)
 
@@ -102,7 +103,7 @@ export default defineConfig({
   if (created.length) console.log('Created', created.length, 'files in', dir)
   const install =
     existing && !pkg.dependencies?.inkd && !pkg.devDependencies?.inkd
-      ? 'npm install ' + (process.env.INKD_PACKAGE || 'inkd@' + manifest.version)
+      ? 'npm install ' + release
       : 'npm install'
   console.log(
     '\nNext steps\n' + (target ? '  cd ' + target + '\n' : '') + '  ' + install + '\n  npx inkd dev',
