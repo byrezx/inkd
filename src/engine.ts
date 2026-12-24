@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { configSchema } from '../contracts/access.ts'
 import { publicationLanguages, type LanguageConfig } from '../contracts/languages.ts'
 import type { Database } from './database.ts'
+import { deliver } from './delivery.ts'
 import engine from './worker.ts'
 
 // Migrations ship with the package, two levels above the compiled dist/src folder.
@@ -23,7 +24,7 @@ export type EngineOptions = {
 export function createEngine(options: EngineOptions = {}) {
   const dir = resolve(options.data ?? '.data')
   const access = options.access ?? readFileSync(join(dir, 'access.json'), 'utf8')
-  configSchema.parse(JSON.parse(access))
+  const { project } = configSchema.parse(JSON.parse(access))
   const languages: LanguageConfig = {
     INKD_LANGUAGE: options.language,
     INKD_SECONDARY_LANGUAGE: options.secondaryLanguage,
@@ -75,6 +76,7 @@ export function createEngine(options: EngineOptions = {}) {
   }
   return {
     fetch: (request: Request) => engine.fetch(request, { DB: db, INKD_ACCESS: access, ...languages }),
+    runScheduled: () => deliver(db, project),
     close: () => sqlite.close(),
   }
 }

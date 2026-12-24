@@ -69,6 +69,12 @@ async function listPosts(store: Store, url: URL) {
 }
 
 export default {
+  async scheduled(_controller: unknown, env: Env) {
+    const { project } = configSchema.parse(JSON.parse(env.INKD_ACCESS))
+    const { deliver } = await import('./delivery.ts')
+    const { blocked } = await deliver(env.DB, project)
+    if (blocked) console.warn('Blocked scheduled posts:', blocked, 'Check inkd_schedules.')
+  },
   async fetch(request: Request, env: Env) {
     const languages = publicationLanguages(env)
     const json = responder(languages)

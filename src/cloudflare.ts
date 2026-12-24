@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from 'cf/config'
+import { bindings, defineConfig, defineWorker, triggers } from 'cf/config'
 import { settings, type InkdConfig } from './config.ts'
 
 /** Build the Worker definition for cloudflare.config.ts from the project's inkd.config.ts. */
@@ -10,6 +10,7 @@ export function cloudflare(config: InkdConfig) {
       entrypoint: 'inkd/worker',
       compatibilityDate: '2026-12-17',
       compatibilityFlags: ['nodejs_compat'],
+      triggers: [triggers.scheduled({ schedule: '* * * * *' })],
       env: {
         INKD_LANGUAGE: bindings.text(env.INKD_LANGUAGE),
         INKD_SECONDARY_LANGUAGE: bindings.text(env.INKD_SECONDARY_LANGUAGE ?? ''),
