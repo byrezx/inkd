@@ -86,7 +86,8 @@ The command downloads Journal from the matching GitHub tag. For a source build, 
 | --- | --- |
 | `init`, `add reader`, `add site`, `add cloudflare` | Create a project, copy the public reader, add a website, add hosting |
 | `dev`, `start` | Run the CMS |
-| `owner`, `key`, `check` | Manage agent access |
+| `owner`, `key`, `check`, `doctor` | Manage and diagnose access |
+| `preview`, `diff` | Preview a private post and compare revisions |
 | `ingest`, `markdown`, `image`, `call` | Create drafts, upload images, call any tool |
 | `export`, `import` | Back up and restore content |
 | `keys`, `migrate`, `deploy` | Set up and deploy to Cloudflare |
@@ -339,6 +340,18 @@ unlink "$request"
 ```sh
 curl -fsS http://localhost:8791/v1/journal/posts/the-second-letter
 ```
+
+## Schedule an approved post
+
+Scheduling uses the exact approved version, including the version increment from approval. Only the owner can authorize a time. A publisher can propose one with `inkd_schedule`. A proposal alone never publishes. Use a future ISO timestamp with seconds and a timezone, for example `2028-05-12T09:00:00+01:00`.
+
+1. Read the approved revision, compare it with the live edition and verify the date and time. Use `inkd_schedules` with the post ID to check existing proposals. Times are returned in UTC.
+2. For a direct owner decision, save `{"id":"my-story","base":4,"at":"2028-05-12T08:00:00Z"}` in a private file called `schedule.json`. To accept an agent proposal, include `"confirm":7` with its actual sequence number, version and time.
+3. Run `npx inkd call schedule schedule.json --owner` and check for `scheduled`. For Cloudflare add `--remote`. To cancel, call `inkd_unschedule` with the same ID, base and returned `seq`. Only the owner can cancel a confirmed time. To change it, cancel first and create a fresh schedule.
+
+The previous edition stays online until delivery. Editing, restoring, archiving, or requesting changes supersedes the schedule. Manual early publication requires cancellation first. A confirmed time survives logout and server restarts. Account recovery cancels outstanding jobs. Missing dependencies or another editor's active reservation at delivery produce a `blocked` result. Resolve the problem, review the revision and schedule a new time.
+
+The Node server checks on startup and every 30 seconds. The Cloudflare configuration includes a one-minute cron trigger. Run `npx inkd migrate` before deploying to an existing D1 database. Embedded Node servers must call `await engine.runScheduled()` periodically. Each check handles up to 25 due jobs per project. An offline server catches up at its next check. Scheduling does not change the post's displayed date. Schedules stay in the database and are excluded from content exports.
 
 ### Add images
 

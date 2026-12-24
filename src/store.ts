@@ -125,7 +125,7 @@ export class Store {
     // A template or dataset can change while an agent is publishing a different record.
     // Check references in the same SQL statement as the revision insert.
     const requirements: string[] = []
-    const args: string[] = []
+    const args: (string | number)[] = []
     const requirePublished = (dependency: 'template' | 'dataset', target: string) => {
       requirements.push('EXISTS (SELECT 1 FROM published WHERE project=? AND kind=? AND id=?)')
       args.push(this.agent.project, dependency, target)
@@ -168,6 +168,10 @@ export class Store {
         args.push(this.agent.project, id)
       }
     } else if (state === 'live' && kind === 'post') {
+      requirements.push(
+        "NOT EXISTS (SELECT 1 FROM publication_schedule WHERE project=? AND id=? AND version=? AND status='scheduled')",
+      )
+      args.push(this.agent.project, id, base)
       const post = this.models.post.parse(JSON.parse(body))
       requirePublished('template', post.template)
       if (post.network) requirePublished('dataset', post.network)
@@ -202,6 +206,9 @@ export class Store {
           'Check for an existing post or page at either slug, an unpublished template, a version conflict or expired access.',
         )
       if (kind === 'post' && state !== 'archived') {
+        if (state === 'live' && await this.query(
+          "SELECT 1 FROM publication_schedule WHERE project=? AND id=? AND status='scheduled'", id,
+        ).first()) throw new Problem('Ask the owner to cancel the scheduled publication first.')
         const current = await this.publicRecord('routes', 'site')
         const paths = current && this.models.routes.parse(JSON.parse(current.body))
         if (paths && [paths.archive, paths.about].includes(id))
