@@ -3,6 +3,7 @@ import { guarded, recordOutput, listOutput } from './mcp-result.ts'
 import { registerAccess } from './access.ts'
 import { authoring, saveDraft, saveSource, saveStyle } from './authoring.ts'
 import { assign, assignment, inbox, queue } from './team.ts'
+import { comparison, diff } from './diff.ts'
 import { apply, at, fieldPath, patch } from './fields.ts'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
@@ -155,6 +156,16 @@ export function createServer(store: Store, agents: Agent[]) {
       if (!row) throw new Problem('Not found')
       return { ...row, body: at(JSON.parse(row.body), path || []) }
     }),
+  )
+  server.registerTool(
+    'inkd_diff',
+    {
+      description: 'Compare two revisions by field. Follow next as offset and pin both versions. Use inkd_read for full excerpts.',
+      inputSchema: comparison,
+      outputSchema: recordOutput,
+      annotations: read,
+    },
+    guarded((a: z.infer<typeof comparison>) => diff(store, a)),
   )
   const history = z.strictObject({ ...key, offset: z.number().int().nonnegative().optional() })
   server.registerTool(
