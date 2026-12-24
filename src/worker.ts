@@ -197,7 +197,7 @@ export default {
     }
     if (url.pathname === '/mcp') {
       const { handleMcp } = await import('./mcp-http.ts')
-      return handleMcp(request, env.DB, cfg, languages)
+      return handleMcp(request, env.DB, cfg, languages, env.MEDIA)
     }
     const { login } = await import('./login.ts')
     return login(request, env.DB, cfg)

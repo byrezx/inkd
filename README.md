@@ -265,6 +265,16 @@ npx inkd owner grant writer editor 60 REPLACE_WITH_64_HEX_FINGERPRINT --remote
 
 Grants last 1–1,440 minutes. For remote MCP, configure Streamable HTTP at your address followed by `/mcp`, and supply the token as a Bearer credential through your client's secret store. For stdio, use `npx inkd mcp` as in the generated `.mcp.json`. Both transports require MCP `2026-07-28`. The server enforces the role on every request.
 
+## Check a draft before review
+
+Call `inkd_validate` with the record kind, ID and exact version. For example, run this in a project with the bundled Journal images and `INKD_TOKEN_FILE` set.
+
+```sh
+echo '{"kind":"post","id":"my-story","version":2,"assets":["/icon.svg","/relay.svg","/ridge.webp","/swallow.webp"]}' | npx inkd call validate -
+```
+
+Review the error and warning counts and field paths. The check reports missing published dependencies, invalid data, missing images and translation gaps. Supply the website's actual image paths in `assets`. Without a list, bundled images need manual verification. Inkd checks its own uploaded images in storage and never fetches third-party URLs from a draft. The report is advisory and does not approve a revision.
+
 ## Compare revisions
 
 With an agent key in `INKD_TOKEN_FILE`, run `npx inkd diff post my-story` to compare the current draft with the live edition. Supply two version numbers to compare a specific pair, for example `npx inkd diff post my-story 2 5`. With no separate live edition, the default base is the previous revision or an empty record.
